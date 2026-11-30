@@ -16,7 +16,9 @@ app.use(cors());
 app.use(express.json());
 
 // Initialize Stripe
-const stripeClient = stripe(process.env.VITE_STRIPE_SECRET_KEY);
+// Same name as the Vercel function and .env.example. Never use a VITE_ prefix
+// for a secret: Vite treats VITE_ variables as safe to ship to the browser.
+const stripeClient = stripe(process.env.STRIPE_SECRET_KEY);
 
 // Initialize Nodemailer transporter with Zoho SMTP
 const transporter = nodemailer.createTransport({
@@ -31,21 +33,24 @@ const transporter = nodemailer.createTransport({
 
 // Route 1: Create Stripe Payment Intent
 app.post('/api/create-payment-intent', async (req, res) => {
+  // Same checks as the deployed /api/create-payment-intent.
+  const { parsePaymentIntentRequest } = await import('../api/_lib/paymentIntent.js');
+  const parsed = parsePaymentIntentRequest(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+
   try {
-    const { amount, currency } = req.body;
-    
-    // Create a PaymentIntent with the order amount and currency
     const paymentIntent = await stripeClient.paymentIntents.create({
-      amount: amount || 1000, // Default to $10.00 if not provided
-      currency: currency || 'usd',
+      amount: parsed.amount,
+      currency: parsed.currency,
     });
 
     res.json({
       clientSecret: paymentIntent.client_secret,
     });
   } catch (error) {
+    // Stripe errors can name account settings and keys; keep them in the logs.
     console.error('Error creating payment intent:', error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Couldn't start the payment. Please try again." });
   }
 });
 
