@@ -34,7 +34,7 @@ import {
   faLock,
 } from "@fortawesome/free-solid-svg-icons";
 import { Signatory } from "./SignatoryManager";
-import * as pdfjsLib from "pdfjs-dist";
+import { pdfjsLib } from "@/lib/pdfjs";
 import { CANVAS_PAGE_HEIGHT, CANVAS_PAGE_GAP } from "@/utils/pdfCanvasLayout";
 import {
   CHOICE_FIELD_TYPES,
@@ -45,8 +45,6 @@ import {
   signatureImage,
 } from "@/lib/signing/workflow";
 
-// Configure standard PDF.js worker via local static public URL
-pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 export interface Field {
   id: string;
@@ -124,7 +122,7 @@ export function DocumentCanvas({
     const renderPdfPages = async () => {
       setLoadingPdf(true);
       try {
-        const loadingTask = pdfjsLib.getDocument(fileUrl);
+        const loadingTask = pdfjsLib.getDocument({ url: fileUrl });
         const pdf = await loadingTask.promise;
         const pageCount = pdf.numPages;
         const images: string[] = [];
@@ -139,6 +137,7 @@ export function DocumentCanvas({
             canvas.width = viewport.width;
 
             const renderContext = {
+              canvas,
               canvasContext: context,
               viewport: viewport,
             };
