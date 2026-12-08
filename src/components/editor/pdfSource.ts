@@ -196,7 +196,8 @@ export async function getExistingFields(doc: PDFDocumentProxy): Promise<Existing
     const annots = await page.getAnnotations();
     for (const a of annots as Array<Record<string, unknown> & { subtype: string; fieldName?: string; fieldType?: string; rect: number[] }>) {
       if (a.subtype !== "Widget" || !a.fieldName) continue;
-      const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(a.rect);
+      const [x1, y1] = viewport.convertToViewportPoint(a.rect[0], a.rect[1]);
+      const [x2, y2] = viewport.convertToViewportPoint(a.rect[2], a.rect[3]);
       fields.push({
         name: a.fieldName,
         type: a.fieldType ?? "",
