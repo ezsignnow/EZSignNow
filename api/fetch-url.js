@@ -12,7 +12,13 @@ export default async function handler(req, res) {
   if (!url) return res.status(400).json({ error: "Missing url" });
   try {
     const { html, finalUrl } = await fetchPublicHtml(url);
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    // The page is someone else's HTML. Send it as plain text in a sandbox so
+    // opening this URL directly can never run that page's scripts on our
+    // origin. The HTML to PDF tool only reads it with res.text().
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Final-Url", finalUrl);
     res.setHeader("Access-Control-Expose-Headers", "X-Final-Url");
     return res.status(200).send(html);
