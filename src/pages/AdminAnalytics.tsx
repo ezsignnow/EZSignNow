@@ -64,8 +64,8 @@ const RANGES = [
   { days: 90, label: "90 days" },
 ];
 
-const LINE = "#477c13";
-const FILL = "#73c41d";
+const LINE = "#0033cc";
+const FILL = "#2a5cff";
 
 function useNoIndex() {
   useEffect(() => {
@@ -134,7 +134,7 @@ function BarList({ rows, mono = true }: { rows: { label: string; value: number; 
     <ul className="space-y-1.5">
       {rows.map((r) => (
         <li key={r.label} className="relative overflow-hidden rounded-md px-2 py-1.5 text-sm" title={`${r.label}: ${r.value.toLocaleString()}`}>
-          <div className="absolute inset-y-0 left-0 rounded-md bg-[#73c41d]/15 dark:bg-[#73c41d]/20" style={{ width: `${(r.value / max) * 100}%` }} />
+          <div className="absolute inset-y-0 left-0 rounded-md bg-[#2a5cff]/15 dark:bg-[#2a5cff]/20" style={{ width: `${(r.value / max) * 100}%` }} />
           <div className="relative flex items-center justify-between gap-3">
             <span className={`truncate text-slate-700 dark:text-slate-200 ${mono ? "font-mono text-xs" : ""}`}>{r.label}</span>
             <span className="shrink-0 tabular-nums text-slate-900 dark:text-slate-50">
@@ -216,7 +216,7 @@ export default function AdminAnalytics() {
             {user ? "Your account doesn't have access to it." : "Sign in with an admin account to view it."}
           </p>
           {!user && (
-            <Button asChild className="mt-4 bg-[#73c41d] hover:bg-[#477c13]">
+            <Button asChild className="mt-4 bg-[#2a5cff] hover:bg-[#0033cc]">
               <Link to="/login">Sign in</Link>
             </Button>
           )}
@@ -267,7 +267,7 @@ export default function AdminAnalytics() {
                   onClick={() => setDays(x.days)}
                   aria-pressed={days === x.days}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    days === x.days ? "bg-[#73c41d] text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    days === x.days ? "bg-[#2a5cff] text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   {x.label}

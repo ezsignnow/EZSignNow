@@ -68,7 +68,7 @@ export function LanguageSwitcher({ className, variant = "full", align = "end", s
                     <span className="text-[11px] text-muted-foreground">{l.englishName}</span>
                   )}
                 </span>
-                {l.code === language.code && <FontAwesomeIcon icon={faCheck} className="h-3 w-3 text-[#5ba114]" />}
+                {l.code === language.code && <FontAwesomeIcon icon={faCheck} className="h-3 w-3 text-[#0040ff]" />}
               </DropdownMenuItem>
             ))}
           </div>

@@ -14,15 +14,22 @@ export default {
   	},
   	extend: {
   		colors: {
-  			// BambooHR-style green; blue/indigo/sky/emerald classes all map to it.
-  			blue: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			indigo: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			sky: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			violet: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			purple: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			fuchsia: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			cyan: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
-  			emerald: { 50: '#f4fbec', 100: '#e6f5d3', 200: '#cdeaa9', 300: '#abdb74', 400: '#8ccd45', 500: '#73c41d', 600: '#5ba114', 700: '#477c13', 800: '#3a6215', 900: '#315316', 950: '#172d07' },
+  			// Wave-inspired accents
+  			navy: { DEFAULT: '#0b1b3f', 900: '#0b1b3f', 950: '#06112b' },
+  			cream: { DEFAULT: '#f9f4f1', 50: '#fcfaf8', 100: '#f9f4f1', 200: '#f1e8e1' },
+  			powder: '#cce9ff',
+  			lilac: '#e8aaff',
+  			carrot: '#fd6f00',
+  			slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#5b6681', 600: '#434e6b', 700: '#2e3a59', 800: '#1b2a4d', 900: '#0b1b3f', 950: '#06112b' },
+  			// Wave-inspired electric blue (#0040ff); blue/indigo/sky/emerald classes all map to it.
+  			blue: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			indigo: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			sky: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			violet: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			purple: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			fuchsia: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			cyan: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
+  			emerald: { 50: '#eef3ff', 100: '#dbe5ff', 200: '#bfd0ff', 300: '#93b1ff', 400: '#5c86ff', 500: '#2a5cff', 600: '#0040ff', 700: '#0033cc', 800: '#002ba3', 900: '#00237f', 950: '#00164f' },
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -95,8 +102,9 @@ export default {
   			'accordion-up': 'accordion-up 0.2s ease-out'
   		},
   		fontFamily: {
-  			heading: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			heading: ['Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'],
   			sans: [
+  				'Figtree',
   				'Inter',
   				'ui-sans-serif',
   				'system-ui',

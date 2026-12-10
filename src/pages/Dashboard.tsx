@@ -137,9 +137,9 @@ export default function Dashboard() {
   const [tagline, setTagline] = useState("Secure Document Signing");
   const [emailHeaderText, setEmailHeaderText] = useState("You have been invited to sign a document.");
   const [brandFont, setBrandFont] = useState("Inter");
-  const [primaryColor, setPrimaryColor] = useState("#5ba114");
+  const [primaryColor, setPrimaryColor] = useState("#0040ff");
   const [secondaryColor, setSecondaryColor] = useState("#0f172a");
-  const [accentColor, setAccentColor] = useState("#5ba114");
+  const [accentColor, setAccentColor] = useState("#0040ff");
   const [isSavingBranding, setIsSavingBranding] = useState(false);
 
   // Expanded Team Workspace States
@@ -469,10 +469,10 @@ export default function Dashboard() {
     setTagline("Secure Document Signing");
     setEmailHeaderText("You have been invited to sign a document.");
     setBrandFont("Inter");
-    setPrimaryColor("#5ba114");
+    setPrimaryColor("#0040ff");
     setSecondaryColor("#0f172a");
-    setAccentColor("#5ba114");
-    applyBrandingCssVars("#5ba114", "#0f172a", "#5ba114");
+    setAccentColor("#0040ff");
+    applyBrandingCssVars("#0040ff", "#0f172a", "#0040ff");
     window.dispatchEvent(new Event("branding_updated"));
     toast({
       title: "Workspace Branding Reset",
@@ -624,7 +624,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#5ba114]" />
+        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#0040ff]" />
       </div>
     );
   }
@@ -647,7 +647,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-3 border-l border-slate-100 pl-4 ml-1">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 hover:bg-slate-50 py-1.5 px-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#73c41d]/20">
+                <button className="flex items-center gap-2 hover:bg-slate-50 py-1.5 px-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#2a5cff]/20">
                   <div className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-black shrink-0 border border-emerald-200">
                     {user?.email ? user.email.slice(0, 2).toUpperCase() : "U"}
                   </div>
@@ -700,12 +700,12 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="flex-1 bg-[#f7f9f5] dark:bg-slate-950 p-6 md:p-8 lg:p-10 overflow-y-auto">
+      <div className="flex-1 bg-[#f9f4f1] dark:bg-slate-950 p-6 md:p-8 lg:p-10 overflow-y-auto">
       <div className="max-w-[1100px] mx-auto w-full">
 
         {/* Top Trial Banner */}
         {isPremium ? (
-          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#73c41d]/30 bg-[#f4fbec] px-4 py-2.5 text-sm text-[#3a6215] dark:bg-[#73c41d]/10 dark:text-[#abdb74]">
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#2a5cff]/30 bg-[#eef3ff] px-4 py-2.5 text-sm text-[#002ba3] dark:bg-[#2a5cff]/10 dark:text-[#93b1ff]">
             <span><strong className="font-semibold">Business trial active.</strong> 7 days left.</span>
             <button 
               onClick={() => { 
@@ -719,9 +719,9 @@ export default function Dashboard() {
             </button>
           </div>
         ) : (
-          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#73c41d]/30 bg-[#f4fbec] px-4 py-2.5 text-sm text-[#3a6215] dark:bg-[#73c41d]/10 dark:text-[#abdb74]">
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#2a5cff]/30 bg-[#eef3ff] px-4 py-2.5 text-sm text-[#002ba3] dark:bg-[#2a5cff]/10 dark:text-[#93b1ff]">
             <span>Try every Business feature free for 7 days.</span>
-            <button onClick={() => navigate("/try-trial")} className="rounded-md bg-[#5ba114] px-3 py-1 text-xs font-semibold text-white hover:bg-[#477c13]">Start trial</button>
+            <button onClick={() => navigate("/try-trial")} className="rounded-full bg-[#0040ff] px-3 py-1 text-xs font-semibold text-white hover:bg-[#0033cc]">Start trial</button>
           </div>
         )}
             
@@ -743,7 +743,7 @@ export default function Dashboard() {
                     <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Documents</h1>
                     <p className="text-sm text-slate-500 mt-1">See where every document stands and who it's waiting on.</p>
                   </div>
-                  <Button onClick={() => setActiveTab("sign")} className="bg-[#5ba114] hover:bg-[#477c13] font-semibold text-sm h-10 rounded-lg px-5 shadow-sm gap-2">
+                  <Button onClick={() => setActiveTab("sign")} className="bg-[#0040ff] hover:bg-[#0033cc] font-semibold text-sm h-10 rounded-full px-5 shadow-sm gap-2">
                     <FontAwesomeIcon icon={faPlus} className="h-3.5 w-3.5" />
                     New document
                   </Button>
@@ -754,7 +754,7 @@ export default function Dashboard() {
                   {[
                     { icon: faFileLines, label: "All documents", value: statsLoading ? "–" : stats.total.toString(), color: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300" },
                     { icon: faClock, label: "Waiting for signatures", value: statsLoading ? "–" : stats.pending.toString(), color: "bg-amber-50 text-amber-600 dark:bg-amber-950/30" },
-                    { icon: faCircleCheck, label: "Completed", value: statsLoading ? "–" : stats.completed.toString(), color: "bg-[#73c41d]/15 text-[#477c13] dark:text-[#8ccd45]" },
+                    { icon: faCircleCheck, label: "Completed", value: statsLoading ? "–" : stats.completed.toString(), color: "bg-[#2a5cff]/15 text-[#0033cc] dark:text-[#5c86ff]" },
                   ].map((stat) => (
                     <Card key={stat.label} className="rounded-xl border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
                       <CardContent className="flex items-center justify-between p-5">
@@ -775,7 +775,7 @@ export default function Dashboard() {
                   <Card className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-slate-800 dark:bg-slate-900">
                     <CardContent className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-lg bg-[#73c41d]/15 text-[#477c13] flex items-center justify-center shrink-0">
+                        <div className="h-10 w-10 rounded-lg bg-[#2a5cff]/15 text-[#0033cc] flex items-center justify-center shrink-0">
                           <FontAwesomeIcon icon={faLaptop} className="h-5 w-5" />
                         </div>
                         <div>
@@ -803,7 +803,7 @@ export default function Dashboard() {
                           }
                         }}
                         variant="outline"
-                        className="rounded-lg border-slate-300 text-slate-800 hover:border-[#5ba114] hover:text-[#477c13] font-semibold text-sm h-9 px-4 shrink-0 flex items-center gap-1.5"
+                        className="rounded-lg border-slate-300 text-slate-800 hover:border-[#0040ff] hover:text-[#0033cc] font-semibold text-sm h-9 px-4 shrink-0 flex items-center gap-1.5"
                       >
                         Start kiosk mode
                         <FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5" />
@@ -829,7 +829,7 @@ export default function Dashboard() {
                   </div>
                   <Button 
                     onClick={() => navigate("/template/new")}
-                    className="bg-[#5ba114] hover:bg-[#477c13] font-bold text-xs h-9.5 rounded-full px-5 shadow-sm gap-2"
+                    className="bg-[#0040ff] hover:bg-[#0033cc] font-bold text-xs h-9.5 rounded-full px-5 shadow-sm gap-2"
                   >
                     <FontAwesomeIcon icon={faPlus} className="h-4 w-4" />
                     Create New Template
@@ -859,7 +859,7 @@ export default function Dashboard() {
                       
                       <CardContent className="p-5 flex-1 flex flex-col justify-between">
                         <div className="space-y-2.5">
-                          <div className="h-10 w-10 bg-blue-50/50 border border-blue-100 text-[#5ba114] rounded-xl flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.01)]">
+                          <div className="h-10 w-10 bg-blue-50/50 border border-blue-100 text-[#0040ff] rounded-xl flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.01)]">
                             <FontAwesomeIcon icon={faCopy} className="h-5 w-5" />
                           </div>
                           <h3 className="font-extrabold text-slate-800 text-[14.5px] truncate pr-12">{item.title}</h3>
@@ -869,7 +869,7 @@ export default function Dashboard() {
                           <span className="text-[10px] font-extrabold text-blue-600 bg-blue-50/50 border border-blue-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-[0_1px_2px_rgba(0,0,0,0.01)] select-none">Custom Layout</span>
                           <button 
                             onClick={() => handleUseTemplate(item)}
-                            className="text-xs font-bold text-[#5ba114] flex items-center gap-1 group-hover:underline focus:outline-none"
+                            className="text-xs font-bold text-[#0040ff] flex items-center gap-1 group-hover:underline focus:outline-none"
                           >
                             Use Layout
                             <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
@@ -898,7 +898,7 @@ export default function Dashboard() {
                           <span className="text-[10px] font-bold text-slate-400">{item.duration}</span>
                           <button 
                             onClick={() => handleUseTemplate(item)}
-                            className="text-xs font-bold text-[#5ba114] flex items-center gap-1 group-hover:underline focus:outline-none"
+                            className="text-xs font-bold text-[#0040ff] flex items-center gap-1 group-hover:underline focus:outline-none"
                           >
                             Use Layout
                             <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
@@ -911,10 +911,10 @@ export default function Dashboard() {
                   {/* Create Template layout */}
                   <Card 
                     onClick={() => navigate("/template/new")}
-                    className="border-dashed border-slate-200 hover:border-[#5ba114]/55 hover:bg-blue-50/10 cursor-pointer flex flex-col items-center justify-center p-5 text-center min-h-[180px] bg-slate-50/20 transition-all group shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)]"
+                    className="border-dashed border-slate-200 hover:border-[#0040ff]/55 hover:bg-blue-50/10 cursor-pointer flex flex-col items-center justify-center p-5 text-center min-h-[180px] bg-slate-50/20 transition-all group shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)]"
                   >
                     <CardContent className="p-0 space-y-3.5">
-                      <div className="h-11 w-11 rounded-full border-[1.5px] border-[#5ba114]/30 group-hover:border-[#5ba114] flex items-center justify-center mx-auto text-[#5ba114] transition-all bg-white shadow-sm">
+                      <div className="h-11 w-11 rounded-full border-[1.5px] border-[#0040ff]/30 group-hover:border-[#0040ff] flex items-center justify-center mx-auto text-[#0040ff] transition-all bg-white shadow-sm">
                         <FontAwesomeIcon icon={faPlus} className="h-5 w-5" />
                       </div>
                       <div>
@@ -947,14 +947,14 @@ export default function Dashboard() {
                             value={newFormName}
                             onChange={(e) => setNewFormName(e.target.value)}
                             placeholder="e.g. Guest Release Form"
-                            className="w-full text-xs font-semibold px-3 py-2 border border-slate-200 rounded focus:border-[#5ba114]/50 focus:outline-none"
+                            className="w-full text-xs font-semibold px-3 py-2 border border-slate-200 rounded focus:border-[#0040ff]/50 focus:outline-none"
                             required
                           />
                         </div>
                         <Button 
                           type="submit" 
                           disabled={isCreatingForm}
-                          className="w-full bg-[#5ba114] hover:bg-[#477c13] rounded-[4px] h-[36px] font-bold text-xs shadow-md shadow-[#5ba114]/10"
+                          className="w-full bg-[#0040ff] hover:bg-[#0033cc] rounded-[4px] h-[36px] font-bold text-xs shadow-md shadow-[#0040ff]/10"
                         >
                           {isCreatingForm ? <FontAwesomeIcon icon={faSpinner} className="h-4 w-4 animate-spin" /> : "Publish Active Link"}
                         </Button>
@@ -989,7 +989,7 @@ export default function Dashboard() {
                                       navigator.clipboard.writeText(`https://${item.link}`);
                                       toast({ title: "Link Copied", description: "Public URL loaded into clipboard." });
                                     }}
-                                    className="text-xs text-[#5ba114] font-semibold hover:underline flex items-center gap-1.5"
+                                    className="text-xs text-[#0040ff] font-semibold hover:underline flex items-center gap-1.5"
                                   >
                                     {item.link}
                                     <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="h-3 w-3" />
@@ -1078,7 +1078,7 @@ export default function Dashboard() {
                                 type="text"
                                 value={profileName}
                                 onChange={(e) => setProfileName(e.target.value)}
-                                className="w-full text-xs font-semibold px-3.5 py-2.5 border border-slate-200 rounded focus:border-[#5ba114]/50 focus:outline-none"
+                                className="w-full text-xs font-semibold px-3.5 py-2.5 border border-slate-200 rounded focus:border-[#0040ff]/50 focus:outline-none"
                                 required
                               />
                             </div>
@@ -1105,7 +1105,7 @@ export default function Dashboard() {
                                   setSigningFont(e.target.value);
                                   localStorage.setItem("signing_font", e.target.value);
                                 }}
-                                className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded bg-white focus:border-[#5ba114]/50 focus:outline-none"
+                                className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded bg-white focus:border-[#0040ff]/50 focus:outline-none"
                               >
                                 {FONT_OPTIONS.map((f) => (
                                   <option key={f.value} value={f.value}>{f.label}</option>
@@ -1130,7 +1130,7 @@ export default function Dashboard() {
                             <Button 
                               type="submit" 
                               disabled={isSavingSettings}
-                              className="bg-[#5ba114] hover:bg-[#477c13] rounded-full h-[38px] px-6 font-bold text-xs shadow-md shadow-[#5ba114]/20 flex items-center gap-2"
+                              className="bg-[#0040ff] hover:bg-[#0033cc] rounded-full h-[38px] px-6 font-bold text-xs shadow-md shadow-[#0040ff]/20 flex items-center gap-2"
                             >
                               {isSavingSettings ? (
                                 <>
@@ -1153,7 +1153,7 @@ export default function Dashboard() {
                     <Card className="border-slate-100 lg:col-span-1">
                       <CardContent className="p-5 space-y-4">
                         <h3 className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                          <FontAwesomeIcon icon={faLaptop} className="h-4 w-4 text-[#5ba114]" />
+                          <FontAwesomeIcon icon={faLaptop} className="h-4 w-4 text-[#0040ff]" />
                           Environment Info
                         </h3>
                         <div className="space-y-2 text-xs font-semibold text-slate-400">

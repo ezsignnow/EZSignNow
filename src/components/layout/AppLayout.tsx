@@ -25,7 +25,7 @@ export function AppLayout({ children, requireAuth = true }: LayoutProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#5ba114]"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0040ff]"></div>
       </div>
     );
   }
@@ -42,11 +42,11 @@ export function AppLayout({ children, requireAuth = true }: LayoutProps) {
   // link) render on their own for signed-out visitors: the sidebar is
   // account navigation they have no use for.
   if (!user) {
-    return <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950 font-sans">{children}</div>;
+    return <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950 font-sans">{children}</div>;
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f7f9f5] dark:bg-slate-950 font-sans">
+    <div className="flex min-h-screen bg-[#f9f4f1] dark:bg-slate-950 font-sans">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <main className="flex-1 md:ms-64 min-w-0 flex flex-col">
         <div className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden dark:border-slate-800 dark:bg-slate-950">

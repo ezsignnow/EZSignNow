@@ -221,13 +221,13 @@ export async function generateCertifiedPdf(
   const { width: pWidth, height: pHeight } = certPage.getSize();
 
   // Color palette definitions
-  const primaryColor = rgb(0.357, 0.631, 0.078); // Brand green #5ba114
-  const secondaryColor = rgb(0.09, 0.176, 0.027); // Deep green #172d07
+  const primaryColor = rgb(0.357, 0.631, 0.078); // Brand green #0040ff
+  const secondaryColor = rgb(0.09, 0.176, 0.027); // Deep green #00164f
   const textDark = rgb(0.2, 0.22, 0.26); // Dark Charcoal
   const textMuted = rgb(0.5, 0.53, 0.58); // Gray
   const borderLight = rgb(0.88, 0.9, 0.92); // Light Gray border
-  const successColor = rgb(0.278, 0.486, 0.075); // Green #477c13
-  const bgLight = rgb(0.957, 0.984, 0.925); // Light green #f4fbec
+  const successColor = rgb(0.278, 0.486, 0.075); // Green #0033cc
+  const bgLight = rgb(0.957, 0.984, 0.925); // Light green #eef3ff
 
   // Draw Page Borders
   // External thin blue border

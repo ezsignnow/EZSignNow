@@ -617,7 +617,7 @@ export default function PrepareDocument() {
   if (loading || authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950 transition-colors duration-250">
-        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#5ba114]" />
+        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#0040ff]" />
       </div>
     );
   }
@@ -625,10 +625,10 @@ export default function PrepareDocument() {
   if (!document) return null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f9f5] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-250 antialiased">
+    <div className="min-h-screen flex flex-col bg-[#f9f4f1] dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-250 antialiased">
       {/* Top Trial Banner */}
       {isPremium ? (
-        <div className="bg-[#f4fbec] text-[#3a6215] border-b border-[#73c41d]/25 py-2 px-4 text-center text-xs font-medium select-none flex items-center justify-center gap-1.5 shrink-0 dark:bg-[#73c41d]/10 dark:text-[#abdb74]">
+        <div className="bg-[#eef3ff] text-[#002ba3] border-b border-[#2a5cff]/25 py-2 px-4 text-center text-xs font-medium select-none flex items-center justify-center gap-1.5 shrink-0 dark:bg-[#2a5cff]/10 dark:text-[#93b1ff]">
           <span>🌟 Business Trial Active. You have 7 days remaining on your trial.</span>
           <button 
             onClick={() => { 
@@ -642,7 +642,7 @@ export default function PrepareDocument() {
           </button>
         </div>
       ) : (
-        <div className="bg-[#f4fbec] text-[#3a6215] border-b border-[#73c41d]/25 py-2 px-4 text-center text-xs font-medium select-none flex items-center justify-center gap-1.5 shrink-0 dark:bg-[#73c41d]/10 dark:text-[#abdb74]">
+        <div className="bg-[#eef3ff] text-[#002ba3] border-b border-[#2a5cff]/25 py-2 px-4 text-center text-xs font-medium select-none flex items-center justify-center gap-1.5 shrink-0 dark:bg-[#2a5cff]/10 dark:text-[#93b1ff]">
           <span>You have a 7-day Free Business Trial.</span>
           <button onClick={() => navigate("/try-trial")} className="font-semibold underline underline-offset-2 focus:outline-none">Try now</button>
         </div>
@@ -676,7 +676,7 @@ export default function PrepareDocument() {
             className={`rounded-full h-[34px] px-5 font-bold text-xs shadow-sm transition-all border-[1.5px] bg-white dark:bg-slate-900 ${
               isPremium 
                 ? "border-blue-500 dark:border-blue-600 text-blue-500 dark:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20" 
-                : "border-[#5ba114] text-[#5ba114] dark:text-blue-400 hover:bg-[#5ba114]/5 dark:hover:bg-blue-950/20"
+                : "border-[#0040ff] text-[#0040ff] dark:text-blue-400 hover:bg-[#0040ff]/5 dark:hover:bg-blue-950/20"
             }`}
           >
             {isPremium ? "Premium" : "Upgrade"}
@@ -688,7 +688,7 @@ export default function PrepareDocument() {
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 p-1.5 rounded-lg transition-all bg-white dark:bg-slate-900 select-none focus:outline-none">
                   {/* User green logo avatar circle */}
-                  <div className="h-7 w-7 rounded-full bg-[#5ba114] border border-slate-100 dark:border-slate-800 flex items-center justify-center text-[10px] font-extrabold text-white shadow-sm shrink-0 uppercase">
+                  <div className="h-7 w-7 rounded-full bg-[#0040ff] border border-slate-100 dark:border-slate-800 flex items-center justify-center text-[10px] font-extrabold text-white shadow-sm shrink-0 uppercase">
                     {user.email ? user.email.slice(0, 2) : "US"}
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-300 hidden md:inline max-w-[120px] truncate">
@@ -812,11 +812,11 @@ export default function PrepareDocument() {
                   </h1>
                 </div>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 1 ? "bg-[#5ba114] text-white" : step > 1 ? "bg-[#73c41d]/15 text-[#3a6215] dark:text-[#abdb74]" : "text-slate-400"}`}>1. Recipients</span>
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 1 ? "bg-[#0040ff] text-white" : step > 1 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>1. Recipients</span>
                   <span className="text-slate-300 dark:text-slate-600">/</span>
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 2 ? "bg-[#5ba114] text-white" : step > 2 ? "bg-[#73c41d]/15 text-[#3a6215] dark:text-[#abdb74]" : "text-slate-400"}`}>2. Fields</span>
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 2 ? "bg-[#0040ff] text-white" : step > 2 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>2. Fields</span>
                   <span className="text-slate-300 dark:text-slate-600">/</span>
-                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 3 ? "bg-[#5ba114] text-white" : step > 3 ? "bg-[#73c41d]/15 text-[#3a6215] dark:text-[#abdb74]" : "text-slate-400"}`}>3. Review and send</span>
+                  <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 3 ? "bg-[#0040ff] text-white" : step > 3 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>3. Review and send</span>
                 </div>
               </div>
             </div>
@@ -835,7 +835,7 @@ export default function PrepareDocument() {
               variant="outline" 
               onClick={() => handleSave()}
               disabled={saving}
-              className="rounded-lg border-slate-300 text-slate-700 hover:border-[#5ba114] hover:text-[#477c13] bg-white h-10 px-4 font-semibold text-sm dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
+              className="rounded-lg border-slate-300 text-slate-700 hover:border-[#0040ff] hover:text-[#0033cc] bg-white h-10 px-4 font-semibold text-sm dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
             >
               {saving ? <FontAwesomeIcon icon={faSpinner} className="mr-2 h-3.5 w-3.5 animate-spin" /> : <FontAwesomeIcon icon={faSave} className="mr-2 h-3.5 w-3.5" />}
               Save draft
@@ -843,7 +843,7 @@ export default function PrepareDocument() {
             {step < 3 ? (
               <Button 
                 onClick={() => setStep(step + 1)}
-                className="rounded-lg bg-[#5ba114] hover:bg-[#477c13] text-white h-10 px-5 font-semibold text-sm shadow-sm"
+                className="rounded-full bg-[#0040ff] hover:bg-[#0033cc] text-white h-10 px-5 font-semibold text-sm shadow-sm"
               >
                 Next
               </Button>
@@ -851,7 +851,7 @@ export default function PrepareDocument() {
               <Button 
                 onClick={handleSend}
                 disabled={saving || sending}
-                className="rounded-lg bg-[#5ba114] hover:bg-[#477c13] text-white h-10 px-5 font-semibold text-sm shadow-sm"
+                className="rounded-full bg-[#0040ff] hover:bg-[#0033cc] text-white h-10 px-5 font-semibold text-sm shadow-sm"
               >
                 {sending ? <FontAwesomeIcon icon={faSpinner} className="mr-2 h-3.5 w-3.5 animate-spin" /> : <FontAwesomeIcon icon={faPaperPlane} className="mr-2 h-3.5 w-3.5" />}
                 {sending ? "Sending…" : "Send"}
@@ -902,7 +902,7 @@ export default function PrepareDocument() {
                           aria-pressed={active}
                           className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
                             active
-                              ? "border-[#73c41d] bg-[#73c41d]/[0.05]"
+                              ? "border-[#2a5cff] bg-[#2a5cff]/[0.05]"
                               : "border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700"
                           }`}
                         >
@@ -955,7 +955,7 @@ export default function PrepareDocument() {
                       value={emailMessage}
                       onChange={(e) => setEmailMessage(e.target.value)}
                       maxLength={2000}
-                      className="w-full min-h-[120px] rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm font-medium text-slate-700 dark:text-slate-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#5ba114] resize-y bg-white dark:bg-slate-900"
+                      className="w-full min-h-[120px] rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm font-medium text-slate-700 dark:text-slate-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0040ff] resize-y bg-white dark:bg-slate-900"
                       placeholder="Add a note for your signers (optional)"
                     ></textarea>
                   </div>
@@ -997,7 +997,7 @@ export default function PrepareDocument() {
                   <Card className="border-slate-100/80 dark:border-slate-800 rounded-xl shadow-none bg-slate-50/50 dark:bg-slate-900/50">
                     <CardHeader className="pb-2 pt-4 px-4">
                       <CardTitle className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faLaptop} className="h-3.5 w-3.5 text-[#5ba114]" />
+                        <FontAwesomeIcon icon={faLaptop} className="h-3.5 w-3.5 text-[#0040ff]" />
                         In-Person Kiosk Mode
                       </CardTitle>
                     </CardHeader>
@@ -1018,7 +1018,7 @@ export default function PrepareDocument() {
                   <Card className="border-slate-100/80 dark:border-slate-800 rounded-xl shadow-none bg-slate-50/50 dark:bg-slate-900/50">
                     <CardHeader className="pb-2 pt-4 px-4">
                       <CardTitle className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faCreditCard} className="h-3.5 w-3.5 text-[#5ba114]" />
+                        <FontAwesomeIcon icon={faCreditCard} className="h-3.5 w-3.5 text-[#0040ff]" />
                         Require Payment
                       </CardTitle>
                     </CardHeader>
@@ -1078,7 +1078,7 @@ export default function PrepareDocument() {
                     toast({ title: `Link for ${link.name} copied` });
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="h-8 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1 bg-[#5ba114] hover:bg-[#477c13] shadow-sm shrink-0"
+                  className="h-8 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1 bg-[#0040ff] hover:bg-[#0033cc] shadow-sm shrink-0"
                 >
                   <FontAwesomeIcon icon={copied === link.url ? faCheck : faCopy} className="h-3.5 w-3.5" />
                   {copied === link.url ? "Copied" : "Copy link"}
@@ -1091,7 +1091,7 @@ export default function PrepareDocument() {
             <Button onClick={() => {
               setSentDialogOpen(false);
               navigate("/dashboard");
-            }} className="w-full sm:w-auto rounded-full bg-[#5ba114] hover:bg-[#477c13] font-bold text-xs h-9.5 shadow-sm px-6">
+            }} className="w-full sm:w-auto rounded-full bg-[#0040ff] hover:bg-[#0033cc] font-bold text-xs h-9.5 shadow-sm px-6">
               Go to Dashboard
             </Button>
           </div>

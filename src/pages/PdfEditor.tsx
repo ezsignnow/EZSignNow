@@ -149,7 +149,7 @@ export default function PdfEditor() {
     fontFamily: "Helvetica",
     fontSize: 12,
     textColor: "#000000",
-    inkColor: "#477c13",
+    inkColor: "#0033cc",
     inkWidth: 2,
     shapeColor: "#dc2626",
     shapeWidth: 2,

@@ -23,17 +23,17 @@ export function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
+    <nav className="sticky top-0 z-50 border-b border-border/60 bg-white/95 dark:bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-8">
           <Link to="/">
             <BrandLogo subtitleClassName="hidden sm:block" />
           </Link>
-          <div className="hidden md:flex items-center gap-6 text-xs font-bold uppercase tracking-wider">
-            <Link to="/forms" className="text-muted-foreground hover:text-foreground transition-colors">{t("nav.forms")}</Link>
-            <Link to="/compare/signnow" className="text-muted-foreground hover:text-foreground transition-colors">{t("nav.compare")}</Link>
-            <Link to="/security" className="text-muted-foreground hover:text-foreground transition-colors">{t("nav.security")}</Link>
-            <Link to="/blog" className="text-muted-foreground hover:text-foreground transition-colors">{t("nav.resources")}</Link>
+          <div className="hidden md:flex items-center gap-6 text-[15px] font-semibold">
+            <Link to="/forms" className="text-foreground hover:text-primary transition-colors">{t("nav.forms")}</Link>
+            <Link to="/compare/signnow" className="text-foreground hover:text-primary transition-colors">{t("nav.compare")}</Link>
+            <Link to="/security" className="text-foreground hover:text-primary transition-colors">{t("nav.security")}</Link>
+            <Link to="/blog" className="text-foreground hover:text-primary transition-colors">{t("nav.resources")}</Link>
           </div>
         </div>
 

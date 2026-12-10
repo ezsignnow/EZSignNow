@@ -217,7 +217,7 @@ export default function CompareSignNow() {
             </div>
 
             {/* Results Glassmorphic Banner */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-primary via-slate-900 to-secondary text-white rounded-3xl p-8 shadow-xl flex flex-col justify-between relative overflow-hidden border border-primary/20">
+            <div className="lg:col-span-5 bg-[#0b1b3f] text-white rounded-3xl p-8 shadow-xl flex flex-col justify-between relative overflow-hidden border border-primary/20">
               {/* Glassmorphic light effect */}
               <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-[1px] pointer-events-none" />
               
