@@ -104,7 +104,7 @@ export default function CompareSignNow() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-slate-900 via-secondary to-slate-950 text-white border-b border-border/10">
+      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-950 text-white border-b border-border/10">
         {/* Glassmorphic Ambient Highlights */}
         <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#1e293b]/15 blur-3xl pointer-events-none" />
@@ -117,11 +117,11 @@ export default function CompareSignNow() {
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] mb-6">
             Ditch <span className="text-rose-400 line-through decoration-rose-500/80 decoration-4">signNow</span>. <br className="sm:hidden" />
-            Switch to <span className="text-primary bg-clip-text bg-gradient-to-r from-primary to-cyan-400">EZSignNow</span>.
+            Switch to <span className="text-blue-300">EZSignNow</span>.
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed">
-            Why pay <span className="font-extrabold text-white">$20/user/mo</span> for basic document signing? Switch your legal templates to EZSignNow for just <span className="font-extrabold text-primary">$5/mo</span> with unlimited envelopes, secure passcodes, and direct Stripe payments.
+            Why pay <span className="font-extrabold text-white">$20/user/mo</span> for basic document signing? Switch your legal templates to EZSignNow for just <span className="font-extrabold text-blue-300">$5/mo</span> with unlimited envelopes, secure passcodes, and direct Stripe payments.
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center gap-4 max-w-md mx-auto">
@@ -232,7 +232,7 @@ export default function CompareSignNow() {
                   </div>
                   <div className="flex justify-between items-baseline border-b border-white/10 pb-3">
                     <span className="text-sm text-slate-300">EZSignNow Cost</span>
-                    <span className="text-lg font-mono font-bold text-primary">${ezSignNowTotal} / mo</span>
+                    <span className="text-lg font-mono font-bold text-blue-300">${ezSignNowTotal} / mo</span>
                   </div>
                   <div className="flex justify-between items-baseline pt-2">
                     <span className="text-sm text-slate-200 font-bold">Monthly Saved</span>

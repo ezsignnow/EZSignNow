@@ -161,7 +161,7 @@ The Verdict (7:00 - end)
       <Navbar />
 
       {/* Hero Banner */}
-      <section className="relative overflow-hidden pt-32 pb-16 bg-gradient-to-b from-slate-900 to-secondary text-white text-left">
+      <section className="relative overflow-hidden pt-32 pb-16 bg-gradient-to-b from-slate-900 to-blue-900 text-white text-left">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--primary)/15,transparent_50%)]" />
         <div className="container mx-auto px-4 max-w-6xl relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
