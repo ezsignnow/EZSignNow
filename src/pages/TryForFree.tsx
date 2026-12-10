@@ -368,7 +368,7 @@ export default function TryForFree() {
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Loved by teams that value <span className="text-primary font-bold">speed</span> and <span className="text-emerald-400 font-bold">simplicity</span>.
+              Loved by teams that value <span className="text-blue-400 font-bold">speed</span> and <span className="text-emerald-400 font-bold">simplicity</span>.
             </h1>
             <p className="text-sm text-slate-400 leading-relaxed">
               See why operations, legal, and engineering teams switch to EZSignNow to sign and audit secure PDF agreements in seconds.
@@ -384,7 +384,7 @@ export default function TryForFree() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[9px] font-bold tracking-widest text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full uppercase">
+                    <span className="text-[9px] font-bold tracking-widest text-blue-300 bg-blue-400/10 px-2 py-0.5 rounded-full uppercase">
                       {rev.badge}
                     </span>
                     <div className="flex text-amber-500 text-[10px]">
@@ -396,7 +396,7 @@ export default function TryForFree() {
                   </p>
                 </div>
                 <div className="border-t border-white/5 pt-3 mt-2 flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
+                  <div className="h-7 w-7 rounded-full bg-primary/20 flex items-center justify-center text-blue-300 font-bold text-[10px]">
                     {rev.name[0]}
                   </div>
                   <div>
@@ -425,7 +425,7 @@ export default function TryForFree() {
 
         {/* TRUSTED BY Logo Cloud horizontal scroll marquee */}
         <div className="z-10 pt-8 mt-8 border-t border-white/5 max-w-xl mx-auto w-full overflow-hidden select-none">
-          <p className="text-center text-[9px] font-bold text-slate-500 uppercase tracking-widest leading-none mb-4">
+          <p className="text-center text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-4">
             TRUSTED BY 2,000,000+ USERS WORLDWIDE
           </p>
           
