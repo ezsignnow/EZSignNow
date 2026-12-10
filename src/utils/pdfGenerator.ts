@@ -9,6 +9,25 @@ import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from
  * outside it throws on encode, so swap those characters for "?" rather
  * than failing the whole download.
  */
+/**
+ * Brand colours used in signed PDFs and the certificate of completion.
+ * Kept in step with the Tailwind `blue` scale in tailwind.config.ts.
+ */
+export const PDF_BRAND_HEX = {
+  primary: "#0040ff", // blue-600
+  secondary: "#00164f", // blue-950
+  success: "#0033cc", // blue-700
+  tint: "#eef3ff", // blue-50
+  ink: "#002ba3", // blue-800, audit text under signatures
+} as const;
+
+export function hexToRgb01(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+const brand = (key: keyof typeof PDF_BRAND_HEX) => rgb(...hexToRgb01(PDF_BRAND_HEX[key]));
+
 function safe(text: unknown): string {
   return String(text ?? "").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
 }
@@ -95,7 +114,7 @@ export async function generateCertifiedPdf(
             y: y + height / 2 - 5,
             size: 14 * scaleX,
             font: helveticaOblique,
-            color: rgb(0.227, 0.384, 0.082),
+            color: brand("ink"),
           });
           continue;
         }
@@ -125,7 +144,7 @@ export async function generateCertifiedPdf(
         size: 7 * scaleX,
         lineHeight: 8.5 * scaleY,
         font: helveticaFont,
-        color: rgb(0.227, 0.384, 0.082),
+        color: brand("ink"),
       });
     } else if (field.field_type === "initials") {
       const sig = ownerOf(field);
@@ -221,13 +240,13 @@ export async function generateCertifiedPdf(
   const { width: pWidth, height: pHeight } = certPage.getSize();
 
   // Color palette definitions
-  const primaryColor = rgb(0.357, 0.631, 0.078); // Brand green #0040ff
-  const secondaryColor = rgb(0.09, 0.176, 0.027); // Deep green #00164f
+  const primaryColor = brand("primary");
+  const secondaryColor = brand("secondary");
   const textDark = rgb(0.2, 0.22, 0.26); // Dark Charcoal
   const textMuted = rgb(0.5, 0.53, 0.58); // Gray
   const borderLight = rgb(0.88, 0.9, 0.92); // Light Gray border
-  const successColor = rgb(0.278, 0.486, 0.075); // Green #0033cc
-  const bgLight = rgb(0.957, 0.984, 0.925); // Light green #eef3ff
+  const successColor = brand("success");
+  const bgLight = brand("tint");
 
   // Draw Page Borders
   // External thin blue border
