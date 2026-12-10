@@ -866,17 +866,17 @@ export default function ViewDocument() {
 
   if (isWaiting) {
     return (
-      <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
-        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#73c41d]/15 blur-3xl pointer-events-none" />
+      <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
+        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#2a5cff]/15 blur-3xl pointer-events-none" />
 
-        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(23,45,7,0.25)] animate-in fade-in zoom-in-95 duration-200">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8ccd45] to-[#477c13]" />
+        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,22,79,0.25)] animate-in fade-in zoom-in-95 duration-200">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#5c86ff] to-[#0033cc]" />
           <CardContent className="text-center pt-10 pb-10 px-8 space-y-6">
-            <div className="mx-auto h-16 w-16 rounded-full bg-[#73c41d]/15 flex items-center justify-center text-[#477c13] animate-pulse">
+            <div className="mx-auto h-16 w-16 rounded-full bg-[#2a5cff]/15 flex items-center justify-center text-[#0033cc] animate-pulse">
               <FontAwesomeIcon icon={faClock} className="h-8 w-8" />
             </div>
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold text-[#3a6215] bg-[#73c41d]/15 px-3 py-1 rounded-full dark:text-[#abdb74]">
+              <span className="text-[11px] font-semibold text-[#002ba3] bg-[#2a5cff]/15 px-3 py-1 rounded-full dark:text-[#93b1ff]">
                 Signing in order
               </span>
               <h2 className="font-heading text-xl font-bold tracking-tight text-slate-900 pt-2 dark:text-white">
@@ -911,7 +911,7 @@ export default function ViewDocument() {
             <Button
               onClick={handleDownloadOriginal}
               disabled={!pdfUrl}
-              className="w-full rounded-lg border border-slate-300 bg-white hover:border-[#5ba114] hover:text-[#477c13] text-slate-800 font-semibold h-11 text-sm transition-colors dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 bg-white hover:border-[#0040ff] hover:text-[#0033cc] text-slate-800 font-semibold h-11 text-sm transition-colors dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
             >
               <FontAwesomeIcon icon={faDownload} className="mr-2 h-3.5 w-3.5" />
               Download the document to read
@@ -925,23 +925,23 @@ export default function ViewDocument() {
   // Kiosk Handoff Screen overlay
   if (isKioskMode && showKioskHandoff && nextKioskSigner) {
     return (
-      <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
-        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#73c41d]/15 blur-3xl pointer-events-none" />
-        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(23,45,7,0.25)] animate-in fade-in zoom-in-95 duration-200">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8ccd45] to-[#477c13]" />
+      <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
+        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#2a5cff]/15 blur-3xl pointer-events-none" />
+        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,22,79,0.25)] animate-in fade-in zoom-in-95 duration-200">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#5c86ff] to-[#0033cc]" />
           <CardContent className="text-center pt-10 pb-10 px-8 space-y-6">
-            <div className="mx-auto h-16 w-16 rounded-full bg-[#73c41d]/15 flex items-center justify-center text-[#477c13] animate-bounce">
+            <div className="mx-auto h-16 w-16 rounded-full bg-[#2a5cff]/15 flex items-center justify-center text-[#0033cc] animate-bounce">
               <FontAwesomeIcon icon={faLaptop} className="h-8 w-8" />
             </div>
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold text-[#3a6215] bg-[#73c41d]/15 px-3 py-1 rounded-full dark:text-[#abdb74]">
+              <span className="text-[11px] font-semibold text-[#002ba3] bg-[#2a5cff]/15 px-3 py-1 rounded-full dark:text-[#93b1ff]">
                 In-Person Kiosk Mode
               </span>
               <h2 className="font-heading text-xl font-bold tracking-tight text-slate-900 pt-2 dark:text-white">
                 Kiosk Handoff Screen
               </h2>
               <p className="text-sm text-slate-700 font-medium dark:text-slate-300 leading-relaxed max-w-sm mx-auto">
-                Please hand this device over to <span className="text-[#5ba114] font-black">{nextKioskSigner.name}</span> to sign.
+                Please hand this device over to <span className="text-[#0040ff] font-black">{nextKioskSigner.name}</span> to sign.
               </p>
               <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-xs mx-auto">
                 Email: {nextKioskSigner.email}
@@ -954,7 +954,7 @@ export default function ViewDocument() {
               </div>
               <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden dark:bg-slate-800">
                 <div 
-                  className="h-full bg-[#5ba114] rounded-full transition-all duration-500" 
+                  className="h-full bg-[#0040ff] rounded-full transition-all duration-500" 
                   style={{ width: `${(signersOnly(signatories).filter((s: any) => s.status === 'signed').length / Math.max(1, signersOnly(signatories).length)) * 100}%` }}
                 />
               </div>
@@ -966,7 +966,7 @@ export default function ViewDocument() {
                 setPasscodeVerified(false);
                 setEnteredPasscode("");
               }}
-              className="w-full rounded-lg bg-[#5ba114] hover:bg-[#477c13] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-1.5"
+              className="w-full rounded-lg bg-[#0040ff] hover:bg-[#0033cc] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-1.5"
             >
               I am {nextKioskSigner.name}
               <FontAwesomeIcon icon={faArrowRight} className="h-4 w-4" />
@@ -981,16 +981,16 @@ export default function ViewDocument() {
   const allSigned = allSignersDone(signatories);
   if (isKioskMode && allSigned) {
     return (
-      <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
-        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#73c41d]/15 blur-3xl pointer-events-none" />
-        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(23,45,7,0.25)] animate-in fade-in duration-200">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8ccd45] to-[#477c13]" />
+      <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
+        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#2a5cff]/15 blur-3xl pointer-events-none" />
+        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,22,79,0.25)] animate-in fade-in duration-200">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#5c86ff] to-[#0033cc]" />
           <CardContent className="text-center pt-10 pb-10 px-8 space-y-6">
-            <div className="mx-auto h-16 w-16 rounded-full bg-[#73c41d]/15 flex items-center justify-center text-[#477c13]">
+            <div className="mx-auto h-16 w-16 rounded-full bg-[#2a5cff]/15 flex items-center justify-center text-[#0033cc]">
               <FontAwesomeIcon icon={faCircleCheck} className="h-8 w-8" />
             </div>
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold text-[#3a6215] bg-[#73c41d]/15 px-3 py-1 rounded-full dark:text-[#abdb74]">
+              <span className="text-[11px] font-semibold text-[#002ba3] bg-[#2a5cff]/15 px-3 py-1 rounded-full dark:text-[#93b1ff]">
                 In-Person Kiosk Session Complete
               </span>
               <h2 className="font-heading text-xl font-bold tracking-tight text-slate-900 pt-2 dark:text-white">
@@ -1014,7 +1014,7 @@ export default function ViewDocument() {
               <Button
                 onClick={handleDownloadCertified}
                 disabled={downloadingPdf}
-                className="w-full rounded-lg bg-[#5ba114] hover:bg-[#477c13] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-1.5"
+                className="w-full rounded-lg bg-[#0040ff] hover:bg-[#0033cc] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-1.5"
               >
                 {downloadingPdf ? (
                   <FontAwesomeIcon icon={faSpinner} className="h-4 w-4 animate-spin text-white" />
@@ -1026,7 +1026,7 @@ export default function ViewDocument() {
               <Button 
                 variant="outline"
                 onClick={() => navigate("/dashboard")}
-                className="w-full rounded-lg border border-slate-300 bg-white hover:border-[#5ba114] hover:text-[#477c13] text-slate-800 font-semibold h-11 text-sm transition-colors dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
+                className="w-full rounded-lg border border-slate-300 bg-white hover:border-[#0040ff] hover:text-[#0033cc] text-slate-800 font-semibold h-11 text-sm transition-colors dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
               >
                 Go to Dashboard
               </Button>
@@ -1062,15 +1062,15 @@ export default function ViewDocument() {
 
   if (needsPasscode) {
     return (
-      <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
+      <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
         {/* Animated Background Gradients */}
-        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#73c41d]/15 blur-3xl pointer-events-none" />
+        <div className="absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[#2a5cff]/15 blur-3xl pointer-events-none" />
 
-        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(23,45,7,0.25)]">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8ccd45] to-[#477c13]" />
+        <Card className="w-full max-w-md relative z-10 border border-slate-200 bg-white text-slate-900 rounded-2xl dark:bg-slate-900 dark:border-slate-800 dark:text-white overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,22,79,0.25)]">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#5c86ff] to-[#0033cc]" />
           
           <CardHeader className="text-center pt-8 pb-3 px-6">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#73c41d]/15 flex items-center justify-center text-[#477c13] mb-4">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[#2a5cff]/15 flex items-center justify-center text-[#0033cc] mb-4">
               <FontAwesomeIcon icon={faLock} className="h-5 w-5" />
             </div>
             <CardTitle className="font-heading text-xl font-bold tracking-tight text-slate-900 leading-snug dark:text-white">
@@ -1097,10 +1097,10 @@ export default function ViewDocument() {
                       handleVerifyPasscode();
                     }
                   }}
-                  className={`text-center font-mono tracking-widest text-lg rounded-xl border h-11 bg-white text-slate-900 placeholder:text-slate-300 dark:bg-slate-950 dark:text-white focus-visible:ring-offset-0 focus-visible:ring-[#5ba114] focus-visible:border-[#5ba114] transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)] ${
+                  className={`text-center font-mono tracking-widest text-lg rounded-xl border h-11 bg-white text-slate-900 placeholder:text-slate-300 dark:bg-slate-950 dark:text-white focus-visible:ring-offset-0 focus-visible:ring-[#0040ff] focus-visible:border-[#0040ff] transition-all shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)] ${
                     passcodeError 
                       ? "border-rose-500/80 focus-visible:ring-rose-500/30 focus-visible:border-rose-500" 
-                      : "border-slate-300 focus-visible:ring-[#5ba114]/20"
+                      : "border-slate-300 focus-visible:ring-[#0040ff]/20"
                   }`}
                 />
               </div>
@@ -1114,7 +1114,7 @@ export default function ViewDocument() {
             <Button
               onClick={handleVerifyPasscode}
               disabled={!enteredPasscode || verifyingPasscode}
-              className="w-full rounded-lg bg-[#5ba114] hover:bg-[#477c13] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
+              className="w-full rounded-lg bg-[#0040ff] hover:bg-[#0033cc] text-white font-semibold h-11 text-sm transition-colors shadow-sm flex items-center justify-center gap-2"
             >
               {verifyingPasscode ? (
                 <FontAwesomeIcon icon={faSpinner} className="h-4 w-4 animate-spin text-white" />
@@ -1134,7 +1134,7 @@ export default function ViewDocument() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9f5] dark:bg-slate-950">
+    <div className="min-h-screen bg-[#f9f4f1] dark:bg-slate-950">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
         <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -1147,7 +1147,7 @@ export default function ViewDocument() {
             </div>
           </div>
           <span className="hidden items-center gap-1.5 text-xs text-slate-500 sm:inline-flex">
-            <FontAwesomeIcon icon={faLock} className="h-3 w-3 text-[#5ba114]" /> Secured and audit-logged
+            <FontAwesomeIcon icon={faLock} className="h-3 w-3 text-[#0040ff]" /> Secured and audit-logged
           </span>
         </div>
       </header>
@@ -1159,9 +1159,9 @@ export default function ViewDocument() {
             {/* Top Bar */}
             <div className="flex flex-wrap gap-3 items-center justify-between p-6 border-b border-slate-200">
               <h1 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-                <span className="text-[#3a6215]">Status:</span> {document.title}
+                <span className="text-[#002ba3]">Status:</span> {document.title}
               </h1>
-              <Button onClick={handleDownloadCertified} disabled={downloadingPdf} className="bg-[#5ba114] hover:bg-[#477c13] text-white rounded-lg px-5 h-10 font-semibold shadow-sm">
+              <Button onClick={handleDownloadCertified} disabled={downloadingPdf} className="bg-[#0040ff] hover:bg-[#0033cc] text-white rounded-full px-5 h-10 font-semibold shadow-sm">
                 {downloadingPdf ? (
                   <><FontAwesomeIcon icon={faSpinner} className="mr-2 h-4 w-4 animate-spin" /> Generating PDF...</>
                 ) : (
@@ -1178,7 +1178,7 @@ export default function ViewDocument() {
             {/* Document Details Row */}
             <div className="flex flex-wrap gap-3 items-center justify-between px-6 py-4 border-b border-slate-200">
               <div className="flex items-center gap-4">
-                <div className="bg-[#73c41d]/15 text-[#3a6215] text-xs font-semibold px-2.5 py-1 rounded-full">
+                <div className="bg-[#2a5cff]/15 text-[#002ba3] text-xs font-semibold px-2.5 py-1 rounded-full">
                   Completed
                 </div>
                 <span className="text-sm font-semibold text-slate-800">{document.file_name}</span>
@@ -1205,7 +1205,7 @@ export default function ViewDocument() {
                     <span className="text-xs text-slate-500">{sig.email}</span>
                   </div>
                   <div className="col-span-4 flex items-center justify-end gap-3 pr-4">
-                    <div className="bg-[#73c41d]/15 text-[#3a6215] text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                    <div className="bg-[#2a5cff]/15 text-[#002ba3] text-[11px] font-semibold px-2 py-0.5 rounded-full">
                       Signed
                     </div>
                     <span className="text-xs text-slate-500">
@@ -1304,10 +1304,10 @@ export default function ViewDocument() {
           <div className="space-y-6">
             {/* Consent to electronic records (before the signer can fill anything in) */}
             {canSign && !consentedAt && (
-              <Card className="border-[#5ba114]/30">
+              <Card className="border-[#0040ff]/30">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm flex items-center gap-2">
-                    <FontAwesomeIcon icon={faShieldHalved} className="h-4 w-4 text-[#5ba114]" />
+                    <FontAwesomeIcon icon={faShieldHalved} className="h-4 w-4 text-[#0040ff]" />
                     Before you sign, {currentSigner?.name}
                   </CardTitle>
                   <CardDescription className="text-xs">Electronic records and signatures disclosure</CardDescription>
@@ -1405,7 +1405,7 @@ export default function ViewDocument() {
                     <div
                       key={sig.id}
                       className={`flex items-center justify-between rounded-lg border p-3 ${
-                        sig.id === currentSigner?.id && canSign ? "border-[#5ba114]/50" : "border-border"
+                        sig.id === currentSigner?.id && canSign ? "border-[#0040ff]/50" : "border-border"
                       }`}
                     >
                       <div className="min-w-0">
@@ -1482,7 +1482,7 @@ export default function ViewDocument() {
                       className="text-xs border-b border-border/40 pb-2 last:border-0 last:pb-0"
                     >
                       <div className="flex justify-between text-[10px] text-muted-foreground font-semibold">
-                        <span className="uppercase text-[#5ba114]">{log.action}</span>
+                        <span className="uppercase text-[#0040ff]">{log.action}</span>
                         <span>{format(new Date(log.created_at), "HH:mm:ss")}</span>
                       </div>
                       <p className="font-medium text-slate-700 mt-0.5">{log.details}</p>
@@ -1661,14 +1661,14 @@ export default function ViewDocument() {
 
           <div className="mt-4 space-y-4">
             {/* Amount details banner */}
-            <div className="rounded-xl bg-[#5ba114]/[0.02] border border-[#5ba114]/10 p-3.5 flex items-center justify-between shadow-[0_2px_8px_rgba(91, 161, 20,0.01)]">
+            <div className="rounded-xl bg-[#0040ff]/[0.02] border border-[#0040ff]/10 p-3.5 flex items-center justify-between shadow-[0_2px_8px_rgba(91, 161, 20,0.01)]">
               <div>
                 <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Deposit Amount</span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">EZ-Sign Agreement Execution Fee</span>
               </div>
               <div className="text-right">
                 <span className="text-lg font-black text-slate-800 dark:text-slate-100">${parseFloat(depositFee || "0").toFixed(2)}</span>
-                <span className="text-[10px] font-extrabold text-[#5ba114] dark:text-blue-400 uppercase tracking-wider block">USD</span>
+                <span className="text-[10px] font-extrabold text-[#0040ff] dark:text-blue-400 uppercase tracking-wider block">USD</span>
               </div>
             </div>
 
@@ -1741,7 +1741,7 @@ export default function ViewDocument() {
             </div>
 
             <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold leading-relaxed pt-1 select-none">
-              🔒 Note: Use Stripe test card details (starts with <span className="font-extrabold text-[#5ba114] dark:text-blue-400">4242</span>) to authorize transaction successfully.
+              🔒 Note: Use Stripe test card details (starts with <span className="font-extrabold text-[#0040ff] dark:text-blue-400">4242</span>) to authorize transaction successfully.
             </p>
           </div>
 

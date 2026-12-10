@@ -19,7 +19,7 @@ function ToolCard({ tool }: { tool: ToolDef }) {
       to={toolPath(tool)}
       data-tool-card
       data-tool-id={tool.id}
-      className="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ba114]"
+      className="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0040ff]"
     >
       {NEW_IDS.has(tool.id) && <span className="absolute right-3 top-3 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700">New</span>}
       <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${style}`}>

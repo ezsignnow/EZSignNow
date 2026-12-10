@@ -82,7 +82,7 @@ export function BrandLogo({
         {/* Wordmark: "EZSign" in ink, "Now" in brand green */}
         <div translate="no" data-no-translate className="flex items-baseline leading-none font-heading">
           <span className={`text-xl font-extrabold tracking-tight transition-colors ${variant === "dark" ? "text-white" : "text-slate-900 dark:text-white"}`}>
-            EZSign<span className="text-[#5ba114] dark:text-[#8ccd45]">Now</span>
+            EZSign<span className={variant === "dark" ? "text-[#76c3fc]" : "text-[#0040ff] dark:text-[#5c86ff]"}>Now</span>
           </span>
         </div>
 

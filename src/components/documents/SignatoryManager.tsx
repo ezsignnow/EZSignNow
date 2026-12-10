@@ -55,7 +55,7 @@ export const signatoryColors = [
 ];
 
 const inputClass =
-  "rounded-xl border border-slate-200 dark:border-slate-800 focus-visible:ring-1 focus-visible:ring-[#73c41d] focus-visible:border-[#73c41d] focus-visible:ring-offset-0 placeholder:text-slate-300 dark:placeholder:text-slate-700 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 h-9.5 text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.01)]";
+  "rounded-xl border border-slate-200 dark:border-slate-800 focus-visible:ring-1 focus-visible:ring-[#2a5cff] focus-visible:border-[#2a5cff] focus-visible:ring-offset-0 placeholder:text-slate-300 dark:placeholder:text-slate-700 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 h-9.5 text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.01)]";
 
 /** Renumbers steps 1..n in list order (used when ordering is switched on or rows move). */
 export function renumberSteps(list: Signatory[]): Signatory[] {
@@ -154,7 +154,7 @@ export function SignatoryManager({
                   key={`${signatory.email}-${index}`}
                   className={`flex items-center gap-2.5 rounded-xl border p-2.5 cursor-pointer transition-all duration-200 ${
                     isSelected
-                      ? "border-[#73c41d] bg-[#73c41d]/[0.02] dark:bg-[#73c41d]/[0.04] shadow-[0_2px_8px_rgba(91, 161, 20,0.05)]"
+                      ? "border-[#2a5cff] bg-[#2a5cff]/[0.02] dark:bg-[#2a5cff]/[0.04] shadow-[0_2px_8px_rgba(91, 161, 20,0.05)]"
                       : "border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 bg-white dark:bg-slate-900"
                   }`}
                   onClick={() => !isCc && onSelectSignatory(isSelected ? null : index)}
@@ -226,7 +226,7 @@ export function SignatoryManager({
                         value={signatory.order_num}
                         onChange={(e) => setStep(index, Number(e.target.value))}
                         aria-label={`Signing step for ${signatory.name}`}
-                        className="w-11 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-center text-[11px] font-extrabold text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-[#73c41d]"
+                        className="w-11 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-center text-[11px] font-extrabold text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-[#2a5cff]"
                       />
                     </label>
                   ) : (
@@ -269,7 +269,7 @@ export function SignatoryManager({
                 aria-pressed={role === opt.value}
                 className={`flex items-center justify-center gap-1.5 rounded-xl border h-9 text-[11px] font-bold transition-all ${
                   role === opt.value
-                    ? "border-[#73c41d] text-[#16a34a] bg-[#73c41d]/[0.06]"
+                    ? "border-[#2a5cff] text-[#16a34a] bg-[#2a5cff]/[0.06]"
                     : "border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300"
                 }`}
               >
@@ -319,7 +319,7 @@ export function SignatoryManager({
           <Button
             onClick={handleAdd}
             disabled={!name.trim() || !email.trim() || atSignerLimit || emailTaken}
-            className="w-full rounded-full bg-[#73c41d] hover:bg-[#477c13] disabled:hover:bg-[#73c41d] text-white font-bold h-9.5 text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#73c41d]/20 mt-1"
+            className="w-full rounded-full bg-[#2a5cff] hover:bg-[#0033cc] disabled:hover:bg-[#2a5cff] text-white font-bold h-9.5 text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#2a5cff]/20 mt-1"
           >
             <FontAwesomeIcon icon={faUserPlus} className="h-3.5 w-3.5" />
             {role === "cc" ? "Add Copy Recipient" : "Add Signer"}

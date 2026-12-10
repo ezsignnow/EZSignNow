@@ -24,6 +24,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { useT } from "@/i18n";
+import { Squiggles } from "./Squiggles";
 
 const SIGNERS = [
   { name: "Maya Chen", role: "Step 1", initials: "MC" },
@@ -47,7 +48,7 @@ const TOOLS: Tool[] = [
     title: "Digital Signature",
     description: "Sign any PDF online with a legally binding electronic signature. Draw, type or upload your signature.",
     href: "/try-for-free?tool=signature",
-    iconBg: "bg-[#5ba114]",
+    iconBg: "bg-[#0040ff]",
     badge: "Most popular",
   },
   {
@@ -145,20 +146,8 @@ export function HomeHero() {
   const toggleSlide = () => setSlide((s) => (s === 0 ? 1 : 0));
 
   return (
-    <section className="relative overflow-hidden border-b border-border/50 bg-white dark:bg-background">
-      {/* soft green wash + grid */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[#73c41d]/15 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.35] dark:opacity-[0.12]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgb(148 163 184 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / 0.18) 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
-            maskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
-          }}
-        />
-      </div>
+    <section className="relative overflow-hidden bg-[#f9f4f1] dark:bg-background">
+      <Squiggles />
 
       <div className="container relative mx-auto max-w-7xl px-4 pb-20 pt-24 lg:pb-28 lg:pt-28">
         {/* Slide switcher: eSignature hero / all tools */}
@@ -185,7 +174,7 @@ export function HomeHero() {
                 onClick={() => setSlide(i as 0 | 1)}
                 className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-all ${
                   slide === i
-                    ? "bg-[#5ba114] text-white shadow"
+                    ? "bg-[#0040ff] text-white shadow"
                     : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 }`}
               >
@@ -210,7 +199,7 @@ export function HomeHero() {
             <div className="mb-10 text-center">
               <h1 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
                 {t("hero.toolsTitle1")}{" "}
-                <span className="bg-gradient-to-r from-[#5ba114] to-[#8ccd45] bg-clip-text text-transparent">
+                <span className="text-[#0040ff] dark:text-[#5c86ff]">
                   {t("hero.toolsTitle2")}
                 </span>
               </h1>
@@ -224,10 +213,10 @@ export function HomeHero() {
                 <Link
                   key={tool.title}
                   to={tool.href}
-                  className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-6 text-start shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#73c41d]/50 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-[#73c41d]/30 dark:border-slate-800 dark:bg-slate-900"
+                  className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-6 text-start shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#2a5cff]/50 hover:shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2a5cff]/30 dark:border-slate-800 dark:bg-slate-900"
                 >
                   {tool.badge && (
-                    <span className="absolute end-4 top-4 rounded-full bg-[#73c41d]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#3a6215] dark:text-[#abdb74]">
+                    <span className="absolute end-4 top-4 rounded-full bg-[#2a5cff]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#002ba3] dark:text-[#93b1ff]">
                       {tool.badge}
                     </span>
                   )}
@@ -251,7 +240,7 @@ export function HomeHero() {
           <div className="space-y-7 text-start">
             <Link
               to="/security"
-              className="inline-flex items-center gap-2 rounded-full border border-[#73c41d]/30 bg-[#73c41d]/10 px-3 py-1 text-xs font-semibold text-[#3a6215] transition-colors hover:bg-[#73c41d]/15 dark:text-[#abdb74]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#2a5cff]/30 bg-[#2a5cff]/10 px-3 py-1 text-xs font-semibold text-[#002ba3] transition-colors hover:bg-[#2a5cff]/15 dark:text-[#93b1ff]"
             >
               <FontAwesomeIcon icon={faShieldHalved} className="h-3 w-3" />
               {t("hero.badge")}
@@ -260,7 +249,7 @@ export function HomeHero() {
 
             <h1 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-[64px]">
               {t("hero.title1")}{" "}
-              <span className="bg-gradient-to-r from-[#5ba114] to-[#8ccd45] bg-clip-text text-transparent">
+              <span className="text-[#0040ff] dark:text-[#5c86ff]">
                 {t("hero.title2")}
               </span>
             </h1>
@@ -288,11 +277,11 @@ export function HomeHero() {
                 placeholder={t("hero.workEmail")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-12 flex-1 rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#5ba114] focus:ring-4 focus:ring-[#73c41d]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="h-12 w-full shrink-0 rounded-full border border-slate-300 sm:flex-1 bg-white px-4 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#0040ff] focus:ring-4 focus:ring-[#2a5cff]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5ba114] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#477c13] focus:outline-none focus:ring-4 focus:ring-[#73c41d]/30"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0040ff] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0033cc] focus:outline-none focus:ring-4 focus:ring-[#2a5cff]/30"
               >
                 {t("hero.startFree")}
                 <FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5 rtl:-scale-x-100" />
@@ -307,7 +296,7 @@ export function HomeHero() {
                 t("hero.point4"),
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
-                  <FontAwesomeIcon icon={faCircleCheck} className="h-3.5 w-3.5 text-[#5ba114]" />
+                  <FontAwesomeIcon icon={faCircleCheck} className="h-3.5 w-3.5 text-[#0040ff]" />
                   {item}
                 </li>
               ))}
@@ -316,11 +305,11 @@ export function HomeHero() {
 
           {/* Product mock: an envelope moving through its signers */}
           <div className="relative mx-auto w-full max-w-lg">
-            <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-[#73c41d]/25 via-transparent to-[#477c13]/20 blur-2xl" />
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-20px_rgba(23,45,7,0.35)] dark:border-slate-800 dark:bg-slate-900">
+            <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-[#2a5cff]/25 via-transparent to-[#0033cc]/20 blur-2xl" />
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-20px_rgba(0,22,79,0.35)] dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-slate-800">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#73c41d]/15 text-[#477c13]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2a5cff]/15 text-[#0033cc]">
                     <FontAwesomeIcon icon={faFileContract} className="h-4 w-4" />
                   </span>
                   <div>
@@ -330,7 +319,7 @@ export function HomeHero() {
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    done ? "bg-[#73c41d]/15 text-[#3a6215] dark:text-[#abdb74]" : "bg-amber-100 text-amber-800"
+                    done ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "bg-amber-100 text-amber-800"
                   }`}
                 >
                   {done ? "Completed" : `${signed} of ${SIGNERS.length} signed`}
@@ -349,13 +338,13 @@ export function HomeHero() {
                       className={`flex h-12 items-center rounded-md border px-3 transition-all ${
                         signed > i
                           ? "border-transparent bg-white dark:bg-slate-900"
-                          : "border-dashed border-[#73c41d]/60 bg-[#73c41d]/5"
+                          : "border-dashed border-[#2a5cff]/60 bg-[#2a5cff]/5"
                       }`}
                     >
                       {signed > i ? (
                         <span className="font-['Great_Vibes',cursive] text-2xl text-slate-800 dark:text-slate-100">{s.name}</span>
                       ) : (
-                        <span className="text-[11px] font-semibold text-[#477c13]">Signature · {s.name}</span>
+                        <span className="text-[11px] font-semibold text-[#0033cc]">Signature · {s.name}</span>
                       )}
                     </div>
                   ))}
@@ -377,7 +366,7 @@ export function HomeHero() {
                         <p className="text-[11px] text-slate-500">{s.role}</p>
                       </div>
                       {isSigned ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#477c13] dark:text-[#8ccd45]">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0033cc] dark:text-[#5c86ff]">
                           <FontAwesomeIcon icon={faCircleCheck} className="h-3.5 w-3.5" /> Signed
                         </span>
                       ) : isTurn ? (
@@ -394,10 +383,10 @@ export function HomeHero() {
 
               <div className="flex items-center gap-4 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950/40">
                 <span className="inline-flex items-center gap-1.5">
-                  <FontAwesomeIcon icon={faUserCheck} className="h-3 w-3 text-[#5ba114]" /> Consent recorded
+                  <FontAwesomeIcon icon={faUserCheck} className="h-3 w-3 text-[#0040ff]" /> Consent recorded
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <FontAwesomeIcon icon={faLock} className="h-3 w-3 text-[#5ba114]" /> Audit trail on
+                  <FontAwesomeIcon icon={faLock} className="h-3 w-3 text-[#0040ff]" /> Audit trail on
                 </span>
               </div>
             </div>

@@ -281,7 +281,7 @@ export function DocumentCanvas({
             <span key={opt} className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700 dark:text-slate-200 truncate">
               <FontAwesomeIcon
                 icon={value === opt ? faCircleDot : faCircle}
-                className={`h-3 w-3 shrink-0 ${value === opt ? "text-[#5ba114]" : "text-slate-300"}`}
+                className={`h-3 w-3 shrink-0 ${value === opt ? "text-[#0040ff]" : "text-slate-300"}`}
               />
               {opt}
             </span>
@@ -298,7 +298,7 @@ export function DocumentCanvas({
       );
     }
     if (field.type === "checkbox") {
-      return value === "true" ? <FontAwesomeIcon icon={faSquareCheck} className="h-4 w-4 text-[#5ba114]" /> : null;
+      return value === "true" ? <FontAwesomeIcon icon={faSquareCheck} className="h-4 w-4 text-[#0040ff]" /> : null;
     }
     return (
       <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">{value}</span>
@@ -310,7 +310,7 @@ export function DocumentCanvas({
       id="document-scroll-container"
       className={`relative h-[800px] bg-[#f8fafc] dark:bg-slate-950 overflow-y-auto border rounded-2xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.15)] scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-850 scrollbar-track-transparent transition-all duration-250 ${
         isDragOver
-          ? "border-[#73c41d] bg-blue-50/20 dark:bg-blue-950/15 ring-2 ring-[#73c41d]/20"
+          ? "border-[#2a5cff] bg-blue-50/20 dark:bg-blue-950/15 ring-2 ring-[#2a5cff]/20"
           : "border-slate-100 dark:border-slate-800"
       }`}
       onMouseMove={handleMouseMove}
@@ -324,7 +324,7 @@ export function DocumentCanvas({
       <div className="flex justify-center p-6 min-h-full">
         {loadingPdf ? (
           <div className="flex flex-col items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500 self-center py-20">
-            <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#73c41d]" />
+            <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#2a5cff]" />
             <p className="text-xs font-bold uppercase tracking-wider">Rendering PDF pages...</p>
           </div>
         ) : fileUrl && pageImages.length > 0 ? (
@@ -415,7 +415,7 @@ export function DocumentCanvas({
                           value={choiceDraft}
                           onChange={(e) => setChoiceDraft(e.target.value)}
                           rows={3}
-                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2 py-1 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#73c41d]"
+                          className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2 py-1 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#2a5cff]"
                         />
                       )}
                       {field.type !== "label" && signatories.length > 0 && (
@@ -447,7 +447,7 @@ export function DocumentCanvas({
                       )}
                       <Button
                         size="sm"
-                        className="h-6 text-xs bg-[#73c41d] hover:bg-[#477c13] rounded-full px-3"
+                        className="h-6 text-xs bg-[#2a5cff] hover:bg-[#0033cc] rounded-full px-3"
                         onClick={() => closeEditor(field)}
                       >
                         Done

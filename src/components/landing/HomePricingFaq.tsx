@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faCheck, faChevronDown, faGift } from "@fortawesome/free-solid-svg-icons";
 import { activePromo, promoLastDayLabel, savePendingPromo } from "@/lib/promotions";
+import { Squiggles } from "./Squiggles";
 
 const PLANS = [
   {
@@ -49,10 +50,10 @@ export function HomePricing() {
   const [annual, setAnnual] = useState(true);
   const promo = activePromo();
   return (
-    <section id="pricing" className="border-t border-slate-200/70 bg-slate-50/60 py-24 dark:border-slate-800 dark:bg-slate-950/40">
+    <section id="pricing" className="border-t border-slate-200/70 bg-[#f9f4f1] py-24 dark:border-slate-800 dark:bg-slate-950/40">
       <div className="container mx-auto max-w-6xl px-4">
         <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5ba114]">Pricing</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0040ff]">Pricing</p>
           <h2 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Simple pricing, per sender
           </h2>
@@ -69,12 +70,12 @@ export function HomePricing() {
                 aria-checked={annual === o.v}
                 onClick={() => setAnnual(o.v)}
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                  annual === o.v ? "bg-[#5ba114] text-white shadow-sm" : "text-slate-600 dark:text-slate-300"
+                  annual === o.v ? "bg-[#0040ff] text-white shadow-sm" : "text-slate-600 dark:text-slate-300"
                 }`}
               >
                 {o.l}
                 {o.v && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${annual ? "bg-white/20" : "bg-[#73c41d]/15 text-[#477c13]"}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${annual ? "bg-white/20" : "bg-[#2a5cff]/15 text-[#0033cc]"}`}>
                     Save 20%
                   </span>
                 )}
@@ -92,12 +93,12 @@ export function HomePricing() {
                 key={p.title}
                 className={`relative flex flex-col rounded-2xl border bg-white p-8 dark:bg-slate-900 ${
                   p.popular
-                    ? "border-[#5ba114] shadow-[0_20px_60px_-20px_rgba(71,124,19,0.45)] ring-1 ring-[#5ba114]"
+                    ? "border-[#0040ff] shadow-[0_20px_60px_-20px_rgba(71,124,19,0.45)] ring-1 ring-[#0040ff]"
                     : "border-slate-200 shadow-sm dark:border-slate-800"
                 }`}
               >
                 {p.popular && (
-                  <span className="absolute -top-3 left-8 rounded-full bg-[#5ba114] px-3 py-1 text-[11px] font-semibold text-white">
+                  <span className="absolute -top-3 left-8 rounded-full bg-[#0040ff] px-3 py-1 text-[11px] font-semibold text-white">
                     Most popular
                   </span>
                 )}
@@ -125,8 +126,8 @@ export function HomePricing() {
                   onClick={dealHere ? () => savePendingPromo(dealHere.code) : undefined}
                   className={`mt-6 inline-flex h-11 items-center justify-center rounded-lg text-sm font-semibold transition ${
                     p.popular
-                      ? "bg-[#5ba114] text-white hover:bg-[#477c13]"
-                      : "border border-slate-300 text-slate-800 hover:border-[#5ba114] hover:text-[#477c13] dark:border-slate-700 dark:text-slate-100"
+                      ? "bg-[#0040ff] text-white hover:bg-[#0033cc]"
+                      : "border border-slate-300 text-slate-800 hover:border-[#0040ff] hover:text-[#0033cc] dark:border-slate-700 dark:text-slate-100"
                   }`}
                 >
                   {dealHere ? `Claim ${dealHere.freeMonths} months free` : p.cta}
@@ -134,7 +135,7 @@ export function HomePricing() {
                 <ul className="mt-8 space-y-3 border-t border-slate-100 pt-6 dark:border-slate-800">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-3 text-sm text-slate-700 dark:text-slate-300">
-                      <FontAwesomeIcon icon={faCheck} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5ba114]" />
+                      <FontAwesomeIcon icon={faCheck} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0040ff]" />
                       {f}
                     </li>
                   ))}
@@ -146,11 +147,11 @@ export function HomePricing() {
 
         <p className="mt-10 text-center text-sm text-slate-500">
           Switching from signNow?{" "}
-          <Link to="/compare/signnow" className="font-semibold text-[#477c13] hover:underline dark:text-[#8ccd45]">
+          <Link to="/compare/signnow" className="font-semibold text-[#0033cc] hover:underline dark:text-[#5c86ff]">
             See how we compare
           </Link>
           {" · "}
-          <Link to="/forms" className="font-semibold text-[#477c13] hover:underline dark:text-[#8ccd45]">
+          <Link to="/forms" className="font-semibold text-[#0033cc] hover:underline dark:text-[#5c86ff]">
             Browse free form templates
           </Link>
         </p>
@@ -165,13 +166,13 @@ export function HomeFaq({ faqs }: { faqs: { q: string; a: string }[] }) {
     <section id="faq" className="bg-white py-24 dark:bg-background">
       <div className="container mx-auto grid max-w-6xl gap-12 px-4 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5ba114]">FAQ</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0040ff]">FAQ</p>
           <h2 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Questions, answered
           </h2>
           <p className="mt-4 text-slate-600 dark:text-slate-300">
             Can't find what you need?{" "}
-            <Link to="/support" className="font-semibold text-[#477c13] hover:underline dark:text-[#8ccd45]">
+            <Link to="/support" className="font-semibold text-[#0033cc] hover:underline dark:text-[#5c86ff]">
               Contact support
             </Link>
             .
@@ -190,7 +191,7 @@ export function HomeFaq({ faqs }: { faqs: { q: string; a: string }[] }) {
                   <span className="font-semibold text-slate-900 dark:text-white">{f.q}</span>
                   <FontAwesomeIcon
                     icon={faChevronDown}
-                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180 text-[#5ba114]" : ""}`}
+                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180 text-[#0040ff]" : ""}`}
                   />
                 </button>
                 <div className={`grid transition-all duration-300 ${isOpen ? "grid-rows-[1fr] pb-5" : "grid-rows-[0fr]"}`}>
@@ -209,20 +210,20 @@ export function HomeCta() {
   return (
     <section className="bg-white pb-24 dark:bg-background">
       <div className="container mx-auto max-w-6xl px-4">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#477c13] via-[#3a6215] to-[#172d07] px-8 py-16 text-center text-white sm:px-16">
-          <div aria-hidden className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#8ccd45]/30 blur-3xl" />
-          <h2 className="relative font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Send your first document in minutes</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-[#e6f5d3]">Free to start. No card required.</p>
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#f9f4f1] px-8 py-20 text-center text-[#0b1b3f] dark:bg-slate-900 dark:text-white sm:px-16">
+          <Squiggles variant="cta" />
+          <h2 className="relative font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">Send your first document in minutes</h2>
+          <p className="relative mx-auto mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-300">Free to start. No card required.</p>
           <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               to="/try-for-free"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-7 text-sm font-semibold text-[#3a6215] transition hover:bg-[#f4fbec]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0040ff] px-8 text-base font-semibold text-white shadow-sm transition hover:bg-[#0033cc]"
             >
               Create free account <FontAwesomeIcon icon={faArrowRight} className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/login"
-              className="inline-flex h-12 items-center justify-center rounded-lg border border-white/30 px-7 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex h-12 items-center justify-center rounded-full border-2 border-[#0b1b3f] px-8 text-base font-semibold text-[#0b1b3f] transition hover:bg-[#0b1b3f] hover:text-white dark:border-white dark:text-white"
             >
               Sign in
             </Link>

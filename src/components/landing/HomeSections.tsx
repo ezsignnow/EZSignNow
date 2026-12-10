@@ -29,7 +29,7 @@ import {
 function SectionHeading({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
   return (
     <div className="mx-auto mb-14 max-w-2xl text-center">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5ba114]">{eyebrow}</p>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0040ff]">{eyebrow}</p>
       <h2 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{title}</h2>
       {intro && <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">{intro}</p>}
     </div>
@@ -46,11 +46,11 @@ function FactStrip() {
     { icon: faFileShield, label: "Audit certificate", sub: "On every signed PDF" },
   ];
   return (
-    <section className="border-b border-slate-200/70 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950/40">
+    <section className="border-b border-slate-200/70 bg-white dark:border-slate-800 dark:bg-slate-950/40">
       <div className="container mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
         {facts.map((f) => (
           <div key={f.label} className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#5ba114] shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#0040ff] shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
               <FontAwesomeIcon icon={f.icon} className="h-4 w-4" />
             </span>
             <div>
@@ -95,7 +95,7 @@ function HowItWorks() {
               className="group relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="mb-6 flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#73c41d]/15 text-[#477c13] dark:text-[#8ccd45]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a5cff]/15 text-[#0033cc] dark:text-[#5c86ff]">
                   <FontAwesomeIcon icon={s.icon} className="h-5 w-5" />
                 </span>
                 <span className="font-heading text-4xl font-extrabold text-slate-100 dark:text-slate-800">{i + 1}</span>
@@ -155,7 +155,7 @@ function FeatureTabs() {
   const [tab, setTab] = useState(FEATURE_TABS[0].id);
   const active = FEATURE_TABS.find((t) => t.id === tab)!;
   return (
-    <section id="features" className="border-y border-slate-200/70 bg-slate-50/60 py-24 dark:border-slate-800 dark:bg-slate-950/40">
+    <section id="features" className="border-y border-slate-200/70 bg-[#f9f4f1] py-24 dark:border-slate-800 dark:bg-slate-950/40">
       <div className="container mx-auto max-w-7xl px-4">
         <SectionHeading eyebrow="Features" title="Everything it takes to get a document signed" />
         <div className="mx-auto mb-10 flex w-fit rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900" role="tablist">
@@ -166,7 +166,7 @@ function FeatureTabs() {
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
               className={`rounded-lg px-5 py-2 text-sm font-semibold transition ${
-                tab === t.id ? "bg-[#5ba114] text-white shadow-sm" : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                tab === t.id ? "bg-[#0040ff] text-white shadow-sm" : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
               }`}
             >
               {t.label}
@@ -180,12 +180,12 @@ function FeatureTabs() {
             <ul className="mt-6 space-y-3">
               {active.points.map((p) => (
                 <li key={p} className="flex gap-3 text-slate-700 dark:text-slate-300">
-                  <FontAwesomeIcon icon={faCircleCheck} className="mt-1 h-4 w-4 shrink-0 text-[#5ba114]" />
+                  <FontAwesomeIcon icon={faCircleCheck} className="mt-1 h-4 w-4 shrink-0 text-[#0040ff]" />
                   <span>{p}</span>
                 </li>
               ))}
             </ul>
-            <Link to="/try-for-free" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#477c13] hover:underline dark:text-[#8ccd45]">
+            <Link to="/try-for-free" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#0033cc] hover:underline dark:text-[#5c86ff]">
               Try it free <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
             </Link>
           </div>
@@ -198,7 +198,7 @@ function FeatureTabs() {
               { icon: faLaptop, t: "Kiosk mode", d: "Hand one device from signer to signer" },
             ].map((c) => (
               <div key={c.t} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[#73c41d]/15 text-[#477c13] dark:text-[#8ccd45]">
+                <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg bg-[#2a5cff]/15 text-[#0033cc] dark:text-[#5c86ff]">
                   <FontAwesomeIcon icon={c.icon} className="h-4 w-4" />
                 </span>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">{c.t}</p>
@@ -222,19 +222,19 @@ function TrustSection() {
     { icon: faLock, t: "Private storage", d: "Documents live in private storage and travel over encrypted connections." },
   ];
   return (
-    <section id="security" className="relative overflow-hidden bg-[#172d07] py-24 text-white">
-      <div aria-hidden className="absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-[#73c41d]/20 blur-3xl" />
+    <section id="security" className="relative overflow-hidden bg-[#0b1b3f] py-24 text-white">
+      <div aria-hidden className="absolute -right-40 -top-40 h-[480px] w-[480px] rounded-full bg-[#2a5cff]/20 blur-3xl" />
       <div className="container relative mx-auto grid max-w-7xl gap-12 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#abdb74]">Trust and compliance</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#93b1ff]">Trust and compliance</p>
           <h2 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Signatures that hold up</h2>
-          <p className="mt-4 max-w-md leading-relaxed text-[#cdeaa9]/90">
+          <p className="mt-4 max-w-md leading-relaxed text-[#bfd0ff]/90">
             EZSignNow signatures are legally binding under the U.S. ESIGN Act and UETA and the EU's eIDAS
             regulation, with the record to back each one.
           </p>
           <Link
             to="/security"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#73c41d] px-5 py-3 text-sm font-semibold text-[#172d07] transition hover:bg-[#8ccd45]"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#2a5cff] px-5 py-3 text-sm font-semibold text-[#00164f] transition hover:bg-[#5c86ff]"
           >
             <FontAwesomeIcon icon={faShieldHalved} className="h-4 w-4" /> How we keep documents safe
           </Link>
@@ -242,9 +242,9 @@ function TrustSection() {
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((i) => (
             <div key={i.t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
-              <FontAwesomeIcon icon={i.icon} className="h-5 w-5 text-[#8ccd45]" />
+              <FontAwesomeIcon icon={i.icon} className="h-5 w-5 text-[#5c86ff]" />
               <p className="mt-4 font-semibold">{i.t}</p>
-              <p className="mt-1 text-sm leading-relaxed text-[#cdeaa9]/80">{i.d}</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#bfd0ff]/80">{i.d}</p>
             </div>
           ))}
         </div>
@@ -267,15 +267,15 @@ function PdfToolsStrip() {
   return (
     <section id="pdf-tools" className="bg-white py-24 dark:bg-background">
       <div className="container mx-auto max-w-7xl px-4">
-        <div className="grid items-center gap-12 rounded-3xl border border-slate-200 bg-gradient-to-br from-[#f4fbec] to-white p-10 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950 lg:grid-cols-2 lg:p-14">
+        <div className="grid items-center gap-12 rounded-3xl border border-slate-200 bg-[#cce9ff]/50 p-10 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950 lg:grid-cols-2 lg:p-14">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5ba114]">Included</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0040ff]">Included</p>
             <h2 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">More than signatures</h2>
             <p className="mt-4 max-w-md leading-relaxed text-slate-600 dark:text-slate-300">
               A PDF editor and 40+ tools, right in your browser: merge, split, compress, convert, OCR,
               watermark, protect and more. Chain them into workflows.
             </p>
-            <Link to="/tools" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#477c13] hover:underline dark:text-[#8ccd45]">
+            <Link to="/tools" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#0033cc] hover:underline dark:text-[#5c86ff]">
               Explore PDF tools <FontAwesomeIcon icon={faArrowRight} className="h-3 w-3" />
             </Link>
           </div>
@@ -284,9 +284,9 @@ function PdfToolsStrip() {
               <Link
                 key={t.t}
                 to="/tools"
-                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-6 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-[#73c41d] hover:text-[#477c13] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-6 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-[#2a5cff] hover:text-[#0033cc] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
               >
-                <FontAwesomeIcon icon={t.icon} className="h-5 w-5 text-[#5ba114]" />
+                <FontAwesomeIcon icon={t.icon} className="h-5 w-5 text-[#0040ff]" />
                 {t.t}
               </Link>
             ))}

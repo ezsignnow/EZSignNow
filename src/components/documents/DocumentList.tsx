@@ -333,7 +333,7 @@ export function DocumentList() {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case "completed":
-        return { label: "Completed", bg: "bg-[#73c41d]/15 text-[#3a6215] dark:text-[#abdb74]", dot: "bg-[#5ba114]" };
+        return { label: "Completed", bg: "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]", dot: "bg-[#0040ff]" };
       case "pending":
         return { label: "Waiting for others", bg: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400", dot: "bg-amber-500" };
       case "cancelled":
@@ -358,7 +358,7 @@ export function DocumentList() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#5ba114]" />
+        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#0040ff]" />
         <span className="text-xs font-semibold text-slate-400 mt-2">Loading documents...</span>
       </div>
     );
@@ -372,7 +372,7 @@ export function DocumentList() {
         <div className="flex flex-wrap gap-2.5 items-center flex-1">
           {/* Documents Scope Dropdown */}
           <div className="relative">
-            <select className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#5ba114] focus:ring-4 focus:ring-[#73c41d]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
+            <select className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#0040ff] focus:ring-4 focus:ring-[#2a5cff]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
               <option>Documents</option>
               <option>Templates</option>
               <option>Forms</option>
@@ -388,7 +388,7 @@ export function DocumentList() {
               placeholder="Search documents"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 text-sm border border-slate-200 bg-white rounded-lg outline-none focus:border-[#5ba114] focus:ring-4 focus:ring-[#73c41d]/15 dark:bg-slate-900 dark:border-slate-700"
+              className="w-full h-10 pl-9 pr-3 text-sm border border-slate-200 bg-white rounded-lg outline-none focus:border-[#0040ff] focus:ring-4 focus:ring-[#2a5cff]/15 dark:bg-slate-900 dark:border-slate-700"
             />
           </div>
 
@@ -400,7 +400,7 @@ export function DocumentList() {
                 setStatusFilter(e.target.value);
                 setSearchParams({ tab: "documents", status: e.target.value });
               }}
-              className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#5ba114] focus:ring-4 focus:ring-[#73c41d]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
+              className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#0040ff] focus:ring-4 focus:ring-[#2a5cff]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
             >
               <option value="all">All statuses</option>
               <option value="completed">Completed</option>
@@ -417,7 +417,7 @@ export function DocumentList() {
             <select 
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#5ba114] focus:ring-4 focus:ring-[#73c41d]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
+              className="appearance-none h-10 pl-3.5 pr-9 border border-slate-200 bg-white rounded-lg text-sm font-medium text-slate-700 outline-none focus:border-[#0040ff] focus:ring-4 focus:ring-[#2a5cff]/15 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200"
             >
               <option value="all">Any date</option>
               <option value="week">Last 7 days</option>
@@ -435,7 +435,7 @@ export function DocumentList() {
           {filteredDocs.length} document{filteredDocs.length === 1 ? "" : "s"}
         </span>
         {selectedDocs.length > 0 && (
-          <span className="text-[#5ba114] animate-in fade-in slide-in-from-right-1 duration-200">
+          <span className="text-[#0040ff] animate-in fade-in slide-in-from-right-1 duration-200">
             {selectedDocs.length} items selected
           </span>
         )}
@@ -454,7 +454,7 @@ export function DocumentList() {
                 We couldn't find any documents matching your active search filters.
               </p>
             </div>
-            <Button asChild className="bg-[#5ba114] hover:bg-[#477c13] font-bold text-xs h-8.5 rounded-full px-5 shadow-sm">
+            <Button asChild className="bg-[#0040ff] hover:bg-[#0033cc] font-bold text-xs h-8.5 rounded-full px-5 shadow-sm">
               <Link to="/dashboard?tab=sign">Upload Document</Link>
             </Button>
           </CardContent>
@@ -470,7 +470,7 @@ export function DocumentList() {
                       type="checkbox"
                       checked={filteredDocs.length > 0 && selectedDocs.length === filteredDocs.length}
                       onChange={handleSelectAll}
-                      className="h-3.5 w-3.5 rounded border-slate-300 accent-[#5ba114] cursor-pointer"
+                      className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0040ff] cursor-pointer"
                     />
                   </th>
                   <th className="px-5 py-3">Document</th>
@@ -488,7 +488,7 @@ export function DocumentList() {
                     <tr 
                       key={doc.id} 
                       className={`border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors dark:border-slate-800 dark:hover:bg-slate-800/40 ${
-                        isChecked ? "bg-[#f4fbec] dark:bg-[#73c41d]/10" : ""
+                        isChecked ? "bg-[#eef3ff] dark:bg-[#2a5cff]/10" : ""
                       }`}
                     >
                       {/* Checkbox cell */}
@@ -497,15 +497,15 @@ export function DocumentList() {
                           type="checkbox"
                           checked={isChecked}
                           onChange={(e) => handleSelectDoc(doc.id, e.target.checked)}
-                          className="h-3.5 w-3.5 rounded border-slate-300 accent-[#5ba114] cursor-pointer"
+                          className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0040ff] cursor-pointer"
                         />
                       </td>
 
                       {/* Title & Status Badge cell */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-8.5 w-8.5 bg-[#5ba114]/5 rounded flex items-center justify-center shrink-0">
-                            <FontAwesomeIcon icon={faFileLines} className="h-4.5 w-4.5 text-[#5ba114]" />
+                          <div className="h-8.5 w-8.5 bg-[#0040ff]/5 rounded flex items-center justify-center shrink-0">
+                            <FontAwesomeIcon icon={faFileLines} className="h-4.5 w-4.5 text-[#0040ff]" />
                           </div>
                           <div className="flex items-center gap-2.5 truncate">
                             <span className="text-sm font-medium text-slate-900 truncate max-w-[200px] md:max-w-[280px] dark:text-white">
@@ -529,7 +529,7 @@ export function DocumentList() {
                       {/* Created By cell */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
-                          <div className="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-[#5ba114] shrink-0 border border-slate-200/50">
+                          <div className="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[9px] font-bold text-[#0040ff] shrink-0 border border-slate-200/50">
                             {getUserInitials()}
                           </div>
                           <span className="text-sm text-slate-600 truncate max-w-[140px] dark:text-slate-300">
@@ -561,9 +561,9 @@ export function DocumentList() {
                                 {doc.status === "pending" && (
                                   <DropdownMenuItem 
                                     onClick={() => navigate(`/document/${doc.id}/view?kiosk=true`)}
-                                    className="text-xs font-bold text-[#5ba114] cursor-pointer mt-0.5 focus:text-[#477c13] focus:bg-[#5ba114]/5"
+                                    className="text-xs font-bold text-[#0040ff] cursor-pointer mt-0.5 focus:text-[#0033cc] focus:bg-[#0040ff]/5"
                                   >
-                                    <FontAwesomeIcon icon={faLaptop} className="mr-2 h-4 w-4 text-[#5ba114]" />
+                                    <FontAwesomeIcon icon={faLaptop} className="mr-2 h-4 w-4 text-[#0040ff]" />
                                     Sign in person
                                   </DropdownMenuItem>
                                 )}
@@ -571,7 +571,7 @@ export function DocumentList() {
                             ) : (
                               <DropdownMenuItem 
                                 onClick={() => navigate(`/document/${doc.id}/prepare`)}
-                                className="text-xs font-semibold text-[#5ba114] cursor-pointer"
+                                className="text-xs font-semibold text-[#0040ff] cursor-pointer"
                               >
                                 <FontAwesomeIcon icon={faPenToSquare} className="mr-2 h-4 w-4" />
                                 Prepare Document

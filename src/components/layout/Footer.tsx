@@ -38,24 +38,24 @@ const COLUMNS: { title: TranslationKey; links: { to: string; label: TranslationK
 export function Footer() {
   const t = useT();
   return (
-    <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-      <div className="container mx-auto max-w-7xl px-4 py-14">
+    <footer className="bg-[#0b1b3f] text-white dark:bg-slate-950">
+      <div className="container mx-auto max-w-7xl px-4 py-16">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="space-y-4">
             <Link to="/" aria-label="EZSignNow home">
-              <BrandLogo />
+              <BrandLogo variant="dark" />
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-slate-500">
+            <p className="max-w-xs text-sm leading-relaxed text-white/70">
               {t("footer.tagline")}
             </p>
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={t(c.title)}>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-slate-900 dark:text-white">{t(c.title)}</p>
+              <p className="mb-4 text-sm font-bold text-white">{t(c.title)}</p>
               <ul className="space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    <Link to={l.to} className="text-sm text-slate-500 transition-colors hover:text-[#477c13] dark:hover:text-[#8ccd45]">
+                    <Link to={l.to} className="text-sm text-white/70 transition-colors hover:text-white hover:underline">
                       {t(l.label)}
                     </Link>
                   </li>
@@ -64,7 +64,7 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 md:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-sm text-white/60 md:flex-row">
           <p>© {new Date().getFullYear()} EZSignNow. {t("footer.rights")}</p>
           <LanguageSwitcher side="top" />
           <p>{t("footer.legal")}</p>

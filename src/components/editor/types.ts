@@ -206,10 +206,10 @@ export interface PageImageBox {
 export const SYMBOLS = ["✓", "✔", "✗", "✘", "●", "○", "■", "□", "★", "➔"] as const;
 
 export const STAMP_PRESETS: { label: string; color: string }[] = [
-  { label: "APPROVED", color: "#477c13" },
-  { label: "PAID", color: "#477c13" },
+  { label: "APPROVED", color: "#0033cc" },
+  { label: "PAID", color: "#0033cc" },
   { label: "DRAFT", color: "#475569" },
-  { label: "FOR REVIEW", color: "#477c13" },
+  { label: "FOR REVIEW", color: "#0033cc" },
   { label: "CONFIDENTIAL", color: "#b91c1c" },
   { label: "REJECTED", color: "#b91c1c" },
   { label: "VOID", color: "#b91c1c" },

@@ -245,7 +245,7 @@ export default function TryTrial() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#73c41d]" />
+        <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#2a5cff]" />
       </div>
     );
   }
@@ -267,7 +267,7 @@ export default function TryTrial() {
           </div>
 
           <Button 
-            className="hidden sm:inline-flex rounded-full h-[34px] px-5 border-[#73c41d] text-[#73c41d] bg-white border-[1.5px] hover:bg-[#73c41d]/5 font-bold text-xs shadow-sm transition-all cursor-not-allowed"
+            className="hidden sm:inline-flex rounded-full h-[34px] px-5 border-[#2a5cff] text-[#2a5cff] bg-white border-[1.5px] hover:bg-[#2a5cff]/5 font-bold text-xs shadow-sm transition-all cursor-not-allowed"
             disabled
           >
             Upgrade
@@ -279,7 +279,7 @@ export default function TryTrial() {
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2 hover:bg-slate-50/50 p-1.5 rounded-lg transition-all bg-white select-none">
                   {/* User green logo avatar circle */}
-                  <div className="h-7 w-7 rounded-full bg-[#5ba114] border border-slate-100 flex items-center justify-center text-[10px] font-extrabold text-white shadow-sm shrink-0 uppercase">
+                  <div className="h-7 w-7 rounded-full bg-[#0040ff] border border-slate-100 flex items-center justify-center text-[10px] font-extrabold text-white shadow-sm shrink-0 uppercase">
                     {user.email ? user.email.slice(0, 2) : "US"}
                   </div>
                   <span className="text-xs font-bold text-slate-600 hidden md:inline max-w-[120px] truncate">
@@ -375,14 +375,14 @@ export default function TryTrial() {
         {/* Step Timeline Indicator */}
         <div className="flex items-center gap-4 mb-6">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#73c41d] text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2a5cff] text-[10px] font-bold text-white">
               ✓
             </span>
             <span className="text-xs font-bold text-slate-500">Create an account</span>
           </div>
           <div className="h-[2px] w-12 bg-slate-200" />
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#73c41d] text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2a5cff] text-[10px] font-bold text-white">
               2
             </span>
             <span className="text-xs font-bold text-slate-700">Activate your trial</span>
@@ -436,7 +436,7 @@ export default function TryTrial() {
                     "Custom business branding"
                   ].map((feature) => (
                     <li key={feature} className="flex items-center gap-2.5 text-xs font-semibold text-slate-600">
-                      <span className="h-4.5 w-4.5 rounded-full bg-[#73c41d]/10 text-[#73c41d] flex items-center justify-center shrink-0">
+                      <span className="h-4.5 w-4.5 rounded-full bg-[#2a5cff]/10 text-[#2a5cff] flex items-center justify-center shrink-0">
                         <FontAwesomeIcon icon={faCheck} className="h-3 w-3" />
                       </span>
                       <span>{feature}</span>
@@ -462,9 +462,9 @@ export default function TryTrial() {
             {isSubmitting ? (
               <div className="py-8 flex flex-col items-center justify-center space-y-6">
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-full bg-[#73c41d]/10 animate-ping" />
+                  <div className="absolute inset-0 rounded-full bg-[#2a5cff]/10 animate-ping" />
                   <div className="relative bg-white border border-slate-100 rounded-full p-4 shadow-md">
-                    <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#73c41d]" />
+                    <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#2a5cff]" />
                   </div>
                 </div>
                 
@@ -497,7 +497,7 @@ export default function TryTrial() {
                             ✓
                           </span>
                         ) : isCurrent ? (
-                          <FontAwesomeIcon icon={faSpinner} className="h-5 w-5 animate-spin text-[#73c41d] shrink-0" />
+                          <FontAwesomeIcon icon={faSpinner} className="h-5 w-5 animate-spin text-[#2a5cff] shrink-0" />
                         ) : (
                           <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-bold shrink-0" />
                         )}
@@ -518,7 +518,7 @@ export default function TryTrial() {
                     value={nameOnCard} 
                     onChange={(e) => setNameOnCard(e.target.value)} 
                     placeholder="Your Name" 
-                    className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#73c41d]/50 focus:outline-none"
+                    className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#2a5cff]/50 focus:outline-none"
                     required
                   />
                 </div>
@@ -536,7 +536,7 @@ export default function TryTrial() {
                   </div>
                   
                   {/* Stripe Element Unified Input Container */}
-                  <div className="flex items-center gap-2 w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded bg-slate-50/50 focus-within:border-[#73c41d] focus-within:ring-1 focus-within:ring-[#73c41d]/20 transition-all select-none">
+                  <div className="flex items-center gap-2 w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded bg-slate-50/50 focus-within:border-[#2a5cff] focus-within:ring-1 focus-within:ring-[#2a5cff]/20 transition-all select-none">
                     {getCardBrandIcon()}
                     
                     <input 
@@ -596,7 +596,7 @@ export default function TryTrial() {
                       value={zip} 
                       onChange={(e) => setZip(e.target.value.replace(/\D/g, ""))} 
                       placeholder="00000" 
-                      className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#73c41d]/50 focus:outline-none"
+                      className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#2a5cff]/50 focus:outline-none"
                       maxLength={6}
                       required
                     />
@@ -605,7 +605,7 @@ export default function TryTrial() {
                   <div className="space-y-1.5">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">COUPON (OPTIONAL)</label>
                     {appliedPromo ? (
-                      <div className="flex items-center justify-between rounded border border-[#73c41d]/40 bg-[#73c41d]/5 px-3 py-2.5 text-xs font-semibold text-slate-700">
+                      <div className="flex items-center justify-between rounded border border-[#2a5cff]/40 bg-[#2a5cff]/5 px-3 py-2.5 text-xs font-semibold text-slate-700">
                         <span>
                           <span className="font-mono font-bold tracking-wider">{appliedPromo.code}</span> applied: {appliedPromo.freeMonths} months free
                         </span>
@@ -630,12 +630,12 @@ export default function TryTrial() {
                           }}
                           placeholder="Enter promo code"
                           aria-label="Promo code"
-                          className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#73c41d]/50 focus:outline-none uppercase"
+                          className="w-full text-xs font-semibold px-3 py-2.5 border border-slate-200 rounded focus:border-[#2a5cff]/50 focus:outline-none uppercase"
                         />
                         <button
                           type="button"
                           onClick={applyCoupon}
-                          className="shrink-0 rounded border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:border-[#73c41d] hover:text-[#477c13]"
+                          className="shrink-0 rounded border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:border-[#2a5cff] hover:text-[#0033cc]"
                         >
                           Apply
                         </button>
@@ -648,7 +648,7 @@ export default function TryTrial() {
                 <Button 
                   type="submit" 
                   disabled={isSubmitting}
-                  className="w-full bg-[#73c41d] hover:bg-[#477c13] h-[44px] rounded-lg text-xs font-bold text-white shadow-md shadow-[#73c41d]/20 mt-6"
+                  className="w-full bg-[#2a5cff] hover:bg-[#0033cc] h-[44px] rounded-lg text-xs font-bold text-white shadow-md shadow-[#2a5cff]/20 mt-6"
                 >
                   Start My {trialLabel} Free Trial
                 </Button>
@@ -678,18 +678,18 @@ export default function TryTrial() {
               <div className="relative pl-6 space-y-6 border-l border-slate-100 ml-3">
                 {/* Milestone 1 */}
                 <div className="relative">
-                  <div className="absolute -left-[31px] top-0 h-4.5 w-4.5 rounded-full bg-[#73c41d] text-white flex items-center justify-center border-4 border-white shadow-sm">
+                  <div className="absolute -left-[31px] top-0 h-4.5 w-4.5 rounded-full bg-[#2a5cff] text-white flex items-center justify-center border-4 border-white shadow-sm">
                     <FontAwesomeIcon icon={faCheck} className="h-2 w-2" />
                   </div>
                   <div>
-                    <h4 className="text-[11px] font-bold text-[#73c41d] uppercase tracking-wide">Create An Account</h4>
+                    <h4 className="text-[11px] font-bold text-[#2a5cff] uppercase tracking-wide">Create An Account</h4>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-normal">You successfully created your free account.</p>
                   </div>
                 </div>
 
                 {/* Milestone 2 */}
                 <div className="relative">
-                  <div className="absolute -left-[31px] top-0 h-4.5 w-4.5 rounded-full bg-[#73c41d]/10 text-[#73c41d] flex items-center justify-center border-4 border-white shadow-sm">
+                  <div className="absolute -left-[31px] top-0 h-4.5 w-4.5 rounded-full bg-[#2a5cff]/10 text-[#2a5cff] flex items-center justify-center border-4 border-white shadow-sm">
                     <FontAwesomeIcon icon={faLock} className="h-2 w-2" />
                   </div>
                   <div>
