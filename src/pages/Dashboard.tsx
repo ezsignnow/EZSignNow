@@ -789,6 +789,7 @@ export default function Dashboard() {
                             const { data } = await supabase
                               .from("documents")
                               .select("id")
+                              .eq("owner_id", user.id)
                               .eq("status", "pending")
                               .order("created_at", { ascending: false })
                               .limit(1)
