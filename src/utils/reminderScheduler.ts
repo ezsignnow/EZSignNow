@@ -48,12 +48,15 @@ export const reminderScheduler = {
     const owner = { email: sessionUser.email, name: (sessionUser.user_metadata?.full_name as string | undefined) || undefined };
 
     try {
-      // 1. Fetch pending documents
+      // 1. Fetch this user's own pending documents. The owner filter matters:
+      //    the public signing policy lets the client read other users'
+      //    pending documents, and reminders go out in this user's name.
       let pendingDocs: Document[] = [];
       try {
         const { data, error } = await supabase
           .from("documents")
           .select("*")
+          .eq("owner_id", sessionUser.id)
           .eq("status", "pending");
         
         if (error) throw error;
@@ -64,7 +67,7 @@ export const reminderScheduler = {
         const localDocsRaw = localStorage.getItem("supabase_documents");
         if (localDocsRaw) {
           const allDocs = JSON.parse(localDocsRaw);
-          pendingDocs = allDocs.filter((d: any) => d.status === "pending");
+          pendingDocs = allDocs.filter((d: any) => d.status === "pending" && d.owner_id === sessionUser.id);
         }
       }
 
