@@ -60,7 +60,7 @@ export function AppLayout({ children, requireAuth = true }: LayoutProps) {
             <FontAwesomeIcon icon={faBars} className="h-5 w-5" />
           </button>
           <Link to="/dashboard" aria-label="EZSignNow dashboard">
-            <BrandLogo />
+            <BrandLogo subtitleClassName="hidden sm:block" />
           </Link>
         </div>
         {children}

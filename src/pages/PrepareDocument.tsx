@@ -649,20 +649,21 @@ export default function PrepareDocument() {
       )}
 
       {/* Header bar matching Signaturely */}
-      <header className="border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-6 py-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] shrink-0 transition-colors">
-        <BrandLogo onClick={() => navigate("/dashboard")} className="cursor-pointer" />
+      <header className="border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 flex items-center justify-end xl:justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] shrink-0 transition-colors">
+        {/* Below xl there is only room for the controls; the app's top bar or sidebar already shows the logo. */}
+        <BrandLogo onClick={() => navigate("/dashboard")} className="cursor-pointer hidden xl:flex" />
 
         <div className="flex items-center gap-6">
           {/* Monthly usage */}
           {isPremium ? (
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
               <span className="bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-full text-[11px] font-bold">
                 Active
               </span>
               <span>Business Trial plan</span>
             </div>
           ) : (
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full text-[11px] font-bold">
                 {statsLoading ? "..." : stats.total} of 3
               </span>
@@ -793,7 +794,7 @@ export default function PrepareDocument() {
       
       <main className="container mx-auto px-6 py-5 max-w-[1400px]">
         {/* Header Controls */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 dark:border-slate-800 pb-5">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => navigate("/dashboard")} 
@@ -811,7 +812,7 @@ export default function PrepareDocument() {
                     {document?.title || "Untitled Document"}
                   </h1>
                 </div>
-                <div className="flex items-center gap-2 mt-1.5">
+                <div className="flex flex-wrap items-center gap-2 mt-1.5">
                   <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 1 ? "bg-[#0040ff] text-white" : step > 1 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>1. Recipients</span>
                   <span className="text-slate-300 dark:text-slate-600">/</span>
                   <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 2 ? "bg-[#0040ff] text-white" : step > 2 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>2. Fields</span>
@@ -821,7 +822,7 @@ export default function PrepareDocument() {
               </div>
             </div>
           </div>
-          <div className="flex gap-2.5 items-center">
+          <div className="flex flex-wrap gap-2.5 items-center">
             {step > 1 && (
               <Button 
                 variant="outline" 
