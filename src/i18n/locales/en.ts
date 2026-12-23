@@ -84,6 +84,22 @@ const en = {
   "auth.googleSignUp": "Sign Up with Google",
   "auth.stepCreate": "Create an account",
   "auth.stepActivate": "Activate your trial",
+  "auth.reset.title": "Reset your password",
+  "auth.reset.subtitle": "Choose a new password for your account.",
+  "auth.reset.new": "New password",
+  "auth.reset.repeat": "Repeat new password",
+  "auth.reset.save": "Save new password",
+  "auth.reset.mismatch": "The passwords don't match.",
+  "auth.reset.done": "Password changed",
+  "auth.reset.doneDetail": "You're signed in with your new password.",
+  "auth.reset.expired": "This link has expired or was already used",
+  "auth.reset.expiredDetail": "Go back to sign in and choose \"Forgot password?\" to get a new one.",
+  "auth.reset.back": "Back to sign in",
+  "auth.reset.needEmail": "Enter your email address first",
+  "auth.reset.needEmailDetail": "Then choose \"Forgot password?\" again and we'll send you a reset link.",
+  "auth.reset.sent": "Check your email",
+  "auth.reset.sentDetail": "If an account exists for this address, we've sent it a link to reset the password.",
+  "auth.reset.failed": "Something went wrong. Please try again in a moment.",
 };
 
 export type Dictionary = typeof en;
