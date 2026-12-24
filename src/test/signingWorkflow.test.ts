@@ -3,6 +3,7 @@ import {
   activeStep,
   allSignersDone,
   canSignNow,
+  createPasscodeCheck,
   decodeFieldMeta,
   decodeSignerData,
   displayStatus,
@@ -12,6 +13,7 @@ import {
   isFieldComplete,
   normalizeFieldRow,
   parseChoices,
+  passcodeMatches,
   signatureImage,
   signersWhoseTurn,
   signingPath,
@@ -127,5 +129,19 @@ describe("signer payload", () => {
     expect(isFieldComplete("checkbox", "", {})).toBe(false);
     expect(isFieldComplete("initials", undefined, { initials: "data:x" })).toBe(true);
     expect(isFieldComplete("text", "  ", {})).toBe(false);
+  });
+});
+
+describe("signer passcode", () => {
+  it("travels with the signer as a salted hash and only matches the right code", async () => {
+    const check = await createPasscodeCheck("482913");
+    const row = encodeSignerData({ senderEmail: "owner@example.com", passcode: check });
+    expect(row).not.toContain("482913");
+
+    const saved = decodeSignerData(row).passcode!;
+    expect(await passcodeMatches("482913", saved)).toBe(true);
+    expect(await passcodeMatches(" 482913 ", saved)).toBe(true);
+    expect(await passcodeMatches("482914", saved)).toBe(false);
+    expect((await createPasscodeCheck("482913")).hash).not.toBe(check.hash);
   });
 });
