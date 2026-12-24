@@ -212,7 +212,7 @@ export function DocumentUpload() {
     gapi.load('picker', {
       callback: () => {
         try {
-          const apiKey = import.meta.env.VITE_GOOGLE_API_KEY || "AIzaSyCd-DZDnadJeMgm7qjtWoff73fs49NtXoE";
+          const apiKey = import.meta.env.VITE_GOOGLE_API_KEY;
           
           // Configure picker view restricted to PDFs
           const view = new (window as any).google.picker.DocsView((window as any).google.picker.ViewId.PDFS);
@@ -281,6 +281,15 @@ export function DocumentUpload() {
   };
 
   const handleGoogleDriveImport = () => {
+    if (!import.meta.env.VITE_GOOGLE_API_KEY) {
+      toast({
+        title: "Google Drive import isn't set up",
+        description: "Upload the PDF from your device instead.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const google = (window as any).google;
     if (!google?.accounts?.oauth2) {
       toast({

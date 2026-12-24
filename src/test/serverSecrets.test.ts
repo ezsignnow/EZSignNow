@@ -30,3 +30,11 @@ describe("server-side secrets", () => {
     expect(source).not.toMatch(/amount \|\| 1000/);
   });
 });
+
+describe("client source", () => {
+  it("has no Google API key written into it", () => {
+    const files = readdirSync(join(root, "src"), { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f));
+    const hits = files.filter((f) => /AIza[0-9A-Za-z_-]{30,}/.test(readFileSync(join(root, "src", f), "utf8")));
+    expect(hits).toEqual([]);
+  });
+});
