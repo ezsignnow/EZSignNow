@@ -58,6 +58,7 @@ import {
   isCopyRecipient,
   isFieldComplete,
   normalizeFieldRow,
+  passcodeMatches,
   signatureImage,
   signersOnly,
   signersWhoseTurn,
@@ -851,7 +852,9 @@ export default function ViewDocument() {
   const requiredPasscode = canSign && currentSigner
     ? (currentSigner.access_code || localStorage.getItem(`signatory_passcode_${id}_${currentSigner.email}`) || "")
     : "";
-  const needsPasscode = !!requiredPasscode && !passcodeVerified;
+  // Set by the sender and stored with the signer, so it works on any device.
+  const passcodeCheck = canSign && currentSigner ? decodeSignerData(currentSigner.signature_data).passcode : undefined;
+  const needsPasscode = (!!passcodeCheck || !!requiredPasscode) && !passcodeVerified;
 
   // A signer who opens their link before their step has started waits here.
   const waitingOn = signersWhoseTurn(signatories);
@@ -1041,8 +1044,11 @@ export default function ViewDocument() {
     setVerifyingPasscode(true);
     setPasscodeError(false);
     
-    setTimeout(() => {
-      if (enteredPasscode === requiredPasscode) {
+    setTimeout(async () => {
+      const matches = passcodeCheck
+        ? await passcodeMatches(enteredPasscode, passcodeCheck).catch(() => false)
+        : enteredPasscode === requiredPasscode;
+      if (matches) {
         setPasscodeVerified(true);
         toast({
           title: "Access Granted",
