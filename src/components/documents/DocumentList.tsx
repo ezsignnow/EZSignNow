@@ -58,6 +58,14 @@ interface Document {
   signatories?: { status: string }[];
 }
 
+const DATE_FILTER_DAYS: Record<string, number> = { week: 7, month: 30 };
+
+/** True when createdAt falls inside the "Last 7 days" / "Last 30 days" filter ("all" matches everything). */
+function createdWithin(createdAt: string, filter: string): boolean {
+  const days = DATE_FILTER_DAYS[filter];
+  return !days || Date.now() - new Date(createdAt).getTime() <= days * 24 * 60 * 60 * 1000;
+}
+
 export function DocumentList() {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
@@ -327,7 +335,10 @@ export function DocumentList() {
       matchesStatus = doc.status === statusFilter;
     }
 
-    return matchesSearch && matchesStatus;
+    // 3. Date filter, by when the document was created
+    const matchesDate = createdWithin(doc.created_at, dateFilter);
+
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   const getStatusConfig = (status: string) => {
@@ -412,7 +423,7 @@ export function DocumentList() {
             <FontAwesomeIcon icon={faChevronDown} className="absolute right-3 top-3.5 h-3 w-3 text-slate-400 pointer-events-none" />
           </div>
 
-          {/* Date Selector mock */}
+          {/* Date Dropdown */}
           <div className="relative">
             <select 
               value={dateFilter}
