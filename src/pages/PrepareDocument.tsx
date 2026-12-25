@@ -46,6 +46,9 @@ import {
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { apiUrl } from "@/lib/api";
 
+const ALREADY_SENT_TITLE = "This document was already sent";
+const ALREADY_SENT_DESCRIPTION = "Its signers and fields can't be changed any more. To change them, start a new document.";
+
 export default function PrepareDocument() {
   const { id } = useParams<{ id: string }>();
   const { user, loading: authLoading, signOut } = useAuth();
@@ -174,6 +177,15 @@ export default function PrepareDocument() {
           variant: "destructive",
         });
         navigate("/dashboard");
+        return;
+      }
+
+      // Once a document is out for signature, saving here would replace its
+      // signers: their signatures would be lost and their links would stop
+      // working. Going Back after sending used to land on this page.
+      if (data.status !== "draft") {
+        toast({ title: ALREADY_SENT_TITLE, description: ALREADY_SENT_DESCRIPTION });
+        navigate(`/document/${id}/view`, { replace: true });
         return;
       }
 
@@ -361,6 +373,13 @@ export default function PrepareDocument() {
     setFields([...fields, newField]);
   };
 
+  /** Throws unless the document is still a draft: another tab may have sent it since this page loaded. */
+  const assertStillDraft = async () => {
+    const { data, error } = await supabase.from("documents").select("status").eq("id", id).single();
+    if (error) throw error;
+    if (data.status !== "draft") throw new Error(ALREADY_SENT_TITLE);
+  };
+
   /** Saves signers and fields. Returns the saved signer rows, or null when the save failed. */
   const handleSave = async (opts: { quiet?: boolean } = {}): Promise<any[] | null> => {
     if (!id) return null;
@@ -371,6 +390,8 @@ export default function PrepareDocument() {
     localStorage.removeItem(`document_strict_routing_${id}`);
 
     try {
+      await assertStillDraft();
+
       // Save signatories
       await supabase.from("signatories").delete().eq("document_id", id);
 
