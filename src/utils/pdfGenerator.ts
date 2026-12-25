@@ -217,7 +217,7 @@ export async function generateCertifiedPdf(
   }
 
   // 4. Create brand new Digital Completion Certificate page
-  const certPage = pdfDoc.addPage([612, 792]); // Standard US Letter size
+  let certPage = pdfDoc.addPage([612, 792]); // Standard US Letter size
   const { width: pWidth, height: pHeight } = certPage.getSize();
 
   // Color palette definitions
@@ -229,26 +229,28 @@ export async function generateCertifiedPdf(
   const successColor = rgb(0.278, 0.486, 0.075); // Green #0033cc
   const bgLight = rgb(0.957, 0.984, 0.925); // Light green #eef3ff
 
-  // Draw Page Borders
-  // External thin blue border
-  certPage.drawRectangle({
-    x: 18,
-    y: 18,
-    width: pWidth - 36,
-    height: pHeight - 36,
-    borderColor: primaryColor,
-    borderWidth: 1,
-  });
+  const drawPageBorders = () => {
+    // External thin blue border
+    certPage.drawRectangle({
+      x: 18,
+      y: 18,
+      width: pWidth - 36,
+      height: pHeight - 36,
+      borderColor: primaryColor,
+      borderWidth: 1,
+    });
 
-  // Internal decorative thin gray border
-  certPage.drawRectangle({
-    x: 22,
-    y: 22,
-    width: pWidth - 44,
-    height: pHeight - 44,
-    borderColor: borderLight,
-    borderWidth: 0.5,
-  });
+    // Internal decorative thin gray border
+    certPage.drawRectangle({
+      x: 22,
+      y: 22,
+      width: pWidth - 44,
+      height: pHeight - 44,
+      borderColor: borderLight,
+      borderWidth: 0.5,
+    });
+  };
+  drawPageBorders();
 
   // Top header colored bar
   certPage.drawRectangle({
@@ -303,6 +305,16 @@ export async function generateCertifiedPdf(
 
   // Document Metadata Table Box
   let currY = pHeight - 100;
+
+  // Signers and events keep going on a new page once they reach the footer.
+  const CONTENT_BOTTOM = 95;
+  const startNewPageIfNeeded = (neededHeight: number): boolean => {
+    if (currY - neededHeight >= CONTENT_BOTTOM) return false;
+    certPage = pdfDoc.addPage([pWidth, pHeight]);
+    drawPageBorders();
+    currY = pHeight - 45;
+    return true;
+  };
 
   certPage.drawRectangle({
     x: 40,
@@ -364,6 +376,7 @@ export async function generateCertifiedPdf(
     const isDepositPaid = depositAmount && Number(depositAmount) > 0;
 
     const boxHeight = isPasscodeUsed ? 82 : 70;
+    startNewPageIfNeeded(boxHeight);
 
     certPage.drawRectangle({
       x: 40,
@@ -551,6 +564,7 @@ export async function generateCertifiedPdf(
   }
 
   currY -= 5;
+  startNewPageIfNeeded(51); // title, table header and at least one row
 
   // Draw Section Title: Chronological Security Audit Trail
   certPage.drawText("CHRONOLOGICAL AUDIT TRAIL LOG", {
@@ -563,22 +577,24 @@ export async function generateCertifiedPdf(
 
   currY -= 15;
 
-  // Draw Audit Log Table Headers
-  const tableHeaderY = currY;
-  certPage.drawRectangle({
-    x: 40,
-    y: tableHeaderY - 14,
-    width: pWidth - 80,
-    height: 14,
-    color: secondaryColor,
-  });
+  const drawAuditTableHeader = () => {
+    const tableHeaderY = currY;
+    certPage.drawRectangle({
+      x: 40,
+      y: tableHeaderY - 14,
+      width: pWidth - 80,
+      height: 14,
+      color: secondaryColor,
+    });
 
-  certPage.drawText("TIMESTAMP", { x: 50, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("EVENT ACTION", { x: 170, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("USER/SIGNATORY", { x: 330, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("IP & GEOLOCATION", { x: 460, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("TIMESTAMP", { x: 50, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("EVENT ACTION", { x: 170, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("USER/SIGNATORY", { x: 330, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("IP & GEOLOCATION", { x: 460, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
 
-  currY -= 14;
+    currY -= 14;
+  };
+  drawAuditTableHeader();
 
   // When no audit log was stored, fall back to what the signer rows really
   // recorded (each signature with its IP and time). Never invent events.
@@ -595,14 +611,16 @@ export async function generateCertifiedPdf(
       created_at: s.signed_at || document.updated_at,
     }));
 
-  // Limit display to the 6 most recent events to prevent overflowing the letter size page
-  const sortedLogs = [...activeAuditLogs]
-    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-    .slice(0, 6);
+  // Every event is listed: a cut-off trail could leave out the signatures themselves.
+  const sortedLogs = [...activeAuditLogs].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  );
 
   for (let idx = 0; idx < sortedLogs.length; idx++) {
     const log = sortedLogs[idx];
-    const rowY = currY - (idx * 22);
+    if (startNewPageIfNeeded(22)) drawAuditTableHeader();
+    const rowY = currY;
+    currY -= 22;
 
     // Row alternating background
     certPage.drawRectangle({
