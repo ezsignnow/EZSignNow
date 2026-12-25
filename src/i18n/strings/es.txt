@@ -2345,3 +2345,5 @@
 2529	Portal de plantillas
 2530	Tres pasos desde un PDF en tu escritorio hasta un acuerdo firmado del que todos tienen copia.
 2537	Funciones
+2538	Este documento ya se envió
+2539	Ya no se pueden cambiar sus firmantes ni sus campos. Para cambiarlos, crea un documento nuevo.

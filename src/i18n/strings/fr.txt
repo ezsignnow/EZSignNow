@@ -2345,3 +2345,5 @@
 2529	Portail de modèles
 2530	Trois étapes, d'un PDF sur votre ordinateur à un accord signé dont chacun a une copie.
 2537	Fonctionnalités
+2538	Ce document a déjà été envoyé
+2539	Ses signataires et ses champs ne peuvent plus être modifiés. Pour les modifier, créez un nouveau document.
