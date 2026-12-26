@@ -1,7 +1,7 @@
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import { format } from "date-fns";
 import { AuditLog } from "./auditLogger";
-import { CANVAS_PAGE_WIDTH, CANVAS_PAGE_HEIGHT, CANVAS_PAGE_STRIDE } from "./pdfCanvasLayout";
+import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
 
 /**
@@ -65,18 +65,14 @@ export async function generateCertifiedPdf(
     const page = pages[pageNumber - 1];
 
     if (!page) continue;
-    const { width: pdfWidth, height: pdfHeight } = page.getSize();
 
-    const scaleX = pdfWidth / CANVAS_PAGE_WIDTH;
-    const scaleY = pdfHeight / CANVAS_PAGE_HEIGHT;
-
-    // Obtain coordinates relative to the specific target page
+    // Coordinates relative to the specific target page
     const pageRelativeHtmlY = htmlY % CANVAS_PAGE_STRIDE;
-
-    const x = htmlX * scaleX;
-    const y = (CANVAS_PAGE_HEIGHT - pageRelativeHtmlY - htmlH) * scaleY;
-    const width = htmlW * scaleX;
-    const height = htmlH * scaleY;
+    const { scale, width, height, angle, at } = placeField(
+      { x: htmlX, y: pageRelativeHtmlY, width: htmlW, height: htmlH },
+      { ...page.getCropBox(), rotation: page.getRotation().angle },
+    );
+    const rotate = degrees(angle);
 
     if (field.field_type === "signature") {
       const sig = ownerOf(field);
@@ -91,9 +87,9 @@ export async function generateCertifiedPdf(
 
           // Draw fallback cursive-like text
           page.drawText(safe(sig.name), {
-            x: x + 10,
-            y: y + height / 2 - 5,
-            size: 14 * scaleX,
+            ...at(10, height / 2 - 5),
+            rotate,
+            size: 14 * scale,
             font: helveticaOblique,
             color: rgb(0.227, 0.384, 0.082),
           });
@@ -103,8 +99,8 @@ export async function generateCertifiedPdf(
 
       if (sigImage) {
         page.drawImage(sigImage, {
-          x,
-          y,
+          ...at(0, 0),
+          rotate,
           width,
           height,
         });
@@ -120,10 +116,10 @@ export async function generateCertifiedPdf(
       ].join("\n");
 
       page.drawText(auditText, {
-        x,
-        y: y - 55 * scaleY,
-        size: 7 * scaleX,
-        lineHeight: 8.5 * scaleY,
+        ...at(0, -55 * scale),
+        rotate,
+        size: 7 * scale,
+        lineHeight: 8.5 * scale,
         font: helveticaFont,
         color: rgb(0.227, 0.384, 0.082),
       });
@@ -131,12 +127,12 @@ export async function generateCertifiedPdf(
       const sig = ownerOf(field);
       const img = await embedImage(pdfDoc, decodeSignerData(sig?.signature_data).initials);
       if (img) {
-        const scale = Math.min(width / img.width, height / img.height);
+        const fit = Math.min(width / img.width, height / img.height);
         page.drawImage(img, {
-          x: x + (width - img.width * scale) / 2,
-          y: y + (height - img.height * scale) / 2,
-          width: img.width * scale,
-          height: img.height * scale,
+          ...at((width - img.width * fit) / 2, (height - img.height * fit) / 2),
+          rotate,
+          width: img.width * fit,
+          height: img.height * fit,
         });
       }
     } else if (field.field_type === "date") {
@@ -147,9 +143,9 @@ export async function generateCertifiedPdf(
         : format(new Date(), "MM/dd/yyyy"));
 
       page.drawText(safe(dateStr), {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 10 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 10 * scale,
         font: helveticaFont,
         color: rgb(0.1, 0.1, 0.1),
       });
@@ -176,18 +172,18 @@ export async function generateCertifiedPdf(
       if (!valStr) continue;
 
       page.drawText(safe(valStr), {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 10 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 10 * scale,
         font: helveticaFont,
         color: rgb(0.1, 0.1, 0.1),
       });
     } else if (field.field_type === "attachment") {
       const fileLabel = safe(`[Attachment: ${field.value || "Not Uploaded"}]`);
       page.drawText(fileLabel, {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 8.5 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 8.5 * scale,
         font: helveticaFont,
         color: rgb(0.08, 0.45, 0.55),
       });
@@ -203,8 +199,8 @@ export async function generateCertifiedPdf(
           }
           if (drawImg) {
             page.drawImage(drawImg, {
-              x,
-              y,
+              ...at(0, 0),
+              rotate,
               width,
               height,
             });
