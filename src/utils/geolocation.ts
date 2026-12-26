@@ -1,12 +1,13 @@
 export interface GeolocationInfo {
-  ip: string;
-  location: string;
+  /** null when the lookup failed. This goes into signing records, so it is never guessed. */
+  ip: string | null;
+  location: string | null;
   userAgent: string;
 }
 
 export async function getGeolocationInfo(): Promise<GeolocationInfo> {
-  let ip = "127.0.0.1";
-  let location = "Local Sandbox";
+  let ip: string | null = null;
+  let location: string | null = null;
   const userAgent = navigator.userAgent;
 
   try {
