@@ -1486,9 +1486,9 @@ export default function ViewDocument() {
                         <span>{format(new Date(log.created_at), "HH:mm:ss")}</span>
                       </div>
                       <p className="font-medium text-slate-700 mt-0.5">{log.details}</p>
-                      {log.location && (
+                      {(log.ip_address || log.location) && (
                         <p className="text-[10px] text-slate-400 mt-0.5 font-semibold">
-                          Via: {log.ip_address} ({log.location})
+                          Via: {log.ip_address || "IP not recorded"} ({log.location || "location not recorded"})
                         </p>
                       )}
                     </div>

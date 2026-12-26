@@ -10,8 +10,8 @@ export interface AuditLog {
   event_type: AuditEventType;
   email?: string;
   name?: string;
-  ip_address: string;
-  location: string;
+  ip_address: string | null;
+  location: string | null;
   user_agent: string;
   created_at: string;
 }
@@ -86,7 +86,7 @@ export async function logDocumentEvent(
   } catch (err) {
     console.error("Error in logDocumentEvent", err);
     // Standard client side fallback
-    const geo = { ip: "127.0.0.1", location: "Local Sandbox", userAgent: navigator.userAgent };
+    const geo = { ip: null, location: null, userAgent: navigator.userAgent };
     const fallbackLog: AuditLog = {
       id: crypto.randomUUID(),
       document_id: documentId,

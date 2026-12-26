@@ -299,8 +299,8 @@ export const fallbackService = {
       user_id: userId || null,
       action,
       details,
-      ip_address: resolvedIp || "127.0.0.1",
-      location: resolvedLoc || "Local Sandbox",
+      ip_address: resolvedIp || null,
+      location: resolvedLoc || null,
       created_at: new Date().toISOString()
     };
 

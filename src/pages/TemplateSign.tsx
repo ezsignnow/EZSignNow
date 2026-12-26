@@ -125,9 +125,10 @@ export default function TemplateSign() {
   const [selectedFont, setSelectedFont] = useState("font-great-vibes");
   
   // Geolocation & Security States
-  const [securityData, setSecurityData] = useState({
-    ip: "192.168.1.5",
-    location: "New York, USA",
+  const [securityData, setSecurityData] = useState<{ ip: string | null; location: string | null; device: string; timestamp: string }>({
+    // null until the lookup succeeds. These go into signing records, so they are never guessed.
+    ip: null,
+    location: null,
     device: "Windows Desktop (Chrome)",
     timestamp: ""
   });
@@ -160,15 +161,16 @@ export default function TemplateSign() {
       try {
         const ipRes = await fetch("https://api.ipify.org?format=json");
         const ipData = await ipRes.json();
+        // Keep the address even if the location lookup below fails.
+        setSecurityData(prev => ({ ...prev, ip: ipData.ip || null }));
         const locRes = await fetch(`https://ipapi.co/${ipData.ip}/json/`);
         const locData = await locRes.json();
         setSecurityData(prev => ({
           ...prev,
-          ip: ipData.ip,
-          location: locData.city && locData.country_name ? `${locData.city}, ${locData.country_name}` : "United States"
+          location: locData.city && locData.country_name ? `${locData.city}, ${locData.country_name}` : locData.country_name || null
         }));
       } catch (err) {
-        console.warn("Failed fetching live geo info, using secure fallback details.");
+        console.warn("IP or location lookup failed; recording it as unknown.");
       }
     };
     getGeo();
@@ -602,8 +604,8 @@ ${certifiedHash}
 
 Security Auditing Attributes:
 -----------------------------
-Ip Address:              ${securityData.ip}
-Geo-Location:            ${securityData.location}
+Ip Address:              ${securityData.ip || "Not recorded"}
+Geo-Location:            ${securityData.location || "Not recorded"}
 Platform Host:           ${securityData.device}
 Consent Received:        Yes (Electronic Signatures in Global and National Commerce Act)
 
@@ -689,8 +691,8 @@ EZSignNow Certified Signature Seal:
                 <div>
                   <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">VERIFIED IP / GEO</p>
                   <p className="font-extrabold text-slate-200 truncate mt-0.5 flex items-center gap-1">
-                    {securityData.ip}
-                    <span className="text-[10px] text-slate-400 font-medium">({securityData.location})</span>
+                    {securityData.ip || "Not recorded"}
+                    <span className="text-[10px] text-slate-400 font-medium">({securityData.location || "location not recorded"})</span>
                   </p>
                 </div>
               </div>
@@ -1057,7 +1059,7 @@ EZSignNow Certified Signature Seal:
                 </span>
                 <span className="flex items-center gap-1">
                   <FontAwesomeIcon icon={faGlobe} className="h-3 w-3 text-slate-500" />
-                  IP: {securityData.ip}
+                  IP: {securityData.ip || "Not recorded"}
                 </span>
               </span>
             </div>
