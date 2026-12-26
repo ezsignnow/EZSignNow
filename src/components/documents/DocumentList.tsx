@@ -461,7 +461,8 @@ export function DocumentList() {
         </Card>
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
-          <div className="overflow-x-auto">
+          {/* relative keeps the visually hidden "Actions" heading inside this scroller; without it phones scroll the whole page sideways */}
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left border-collapse select-none">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500 dark:bg-slate-950/40 dark:border-slate-800">
