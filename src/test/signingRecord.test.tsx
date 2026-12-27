@@ -21,7 +21,7 @@ vi.mock("@/integrations/supabase/client", () => {
       if (table === "signatories") return isUpdate && !state.signerExists ? [] : [signer];
       return [];
     };
-    const q: any = {
+    const q: Record<string, unknown> = {
       select: () => {
         returnsRows = true;
         return q;
