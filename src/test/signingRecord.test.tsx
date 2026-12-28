@@ -39,7 +39,7 @@ vi.mock("@/integrations/supabase/client", () => {
     return q;
   };
   const channel = { on: () => channel, subscribe: () => channel };
-  return { supabase: { from, channel: () => channel, removeChannel: vi.fn() } };
+  return { setSigningDocumentScope: () => {}, supabase: { from, channel: () => channel, removeChannel: vi.fn() } };
 });
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: state.user, loading: false }) }));

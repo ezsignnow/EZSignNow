@@ -25,6 +25,7 @@ vi.mock("@/integrations/supabase/client", () => {
   };
   const channel = { on: () => channel, subscribe: () => channel };
   return {
+    setSigningDocumentScope: () => {},
     supabase: {
       from: query,
       channel: () => channel,
