@@ -1,16 +1,35 @@
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import { format } from "date-fns";
 import { AuditLog } from "./auditLogger";
-import { CANVAS_PAGE_WIDTH, CANVAS_PAGE_HEIGHT, CANVAS_PAGE_STRIDE } from "./pdfCanvasLayout";
+import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
+import { supportAnyScript } from "./pdfText";
 
 /**
- * pdf-lib's standard fonts only cover WinAnsi (roughly Latin-1). Anything
- * outside it throws on encode, so swap those characters for "?" rather
- * than failing the whole download.
+ * Text from people, as a string. Letters the standard PDF fonts don't have
+ * are handled when the text is drawn (see supportAnyScript in pdfText.ts).
  */
+/**
+ * Brand colours used in signed PDFs and the certificate of completion.
+ * Kept in step with the Tailwind `blue` scale in tailwind.config.ts.
+ */
+export const PDF_BRAND_HEX = {
+  primary: "#0040ff", // blue-600
+  secondary: "#00164f", // blue-950
+  success: "#0033cc", // blue-700
+  tint: "#eef3ff", // blue-50
+  ink: "#002ba3", // blue-800, audit text under signatures
+} as const;
+
+export function hexToRgb01(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+const brand = (key: keyof typeof PDF_BRAND_HEX) => rgb(...hexToRgb01(PDF_BRAND_HEX[key]));
+
 function safe(text: unknown): string {
-  return String(text ?? "").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
+  return String(text ?? "");
 }
 
 async function embedImage(pdfDoc: PDFDocument, dataUrl: string | undefined) {
@@ -43,6 +62,7 @@ export async function generateCertifiedPdf(
 
   // 1. Load the original PDF
   const pdfDoc = await PDFDocument.load(originalPdfBytes);
+  const finishText = supportAnyScript(pdfDoc);
   const pages = pdfDoc.getPages();
 
   // 2. Embed Standard Fonts
@@ -65,18 +85,14 @@ export async function generateCertifiedPdf(
     const page = pages[pageNumber - 1];
 
     if (!page) continue;
-    const { width: pdfWidth, height: pdfHeight } = page.getSize();
 
-    const scaleX = pdfWidth / CANVAS_PAGE_WIDTH;
-    const scaleY = pdfHeight / CANVAS_PAGE_HEIGHT;
-
-    // Obtain coordinates relative to the specific target page
+    // Coordinates relative to the specific target page
     const pageRelativeHtmlY = htmlY % CANVAS_PAGE_STRIDE;
-
-    const x = htmlX * scaleX;
-    const y = (CANVAS_PAGE_HEIGHT - pageRelativeHtmlY - htmlH) * scaleY;
-    const width = htmlW * scaleX;
-    const height = htmlH * scaleY;
+    const { scale, width, height, angle, at } = placeField(
+      { x: htmlX, y: pageRelativeHtmlY, width: htmlW, height: htmlH },
+      { ...page.getCropBox(), rotation: page.getRotation().angle },
+    );
+    const rotate = degrees(angle);
 
     if (field.field_type === "signature") {
       const sig = ownerOf(field);
@@ -91,11 +107,11 @@ export async function generateCertifiedPdf(
 
           // Draw fallback cursive-like text
           page.drawText(safe(sig.name), {
-            x: x + 10,
-            y: y + height / 2 - 5,
-            size: 14 * scaleX,
+            ...at(10, height / 2 - 5),
+            rotate,
+            size: 14 * scale,
             font: helveticaOblique,
-            color: rgb(0.227, 0.384, 0.082),
+            color: brand("ink"),
           });
           continue;
         }
@@ -103,8 +119,8 @@ export async function generateCertifiedPdf(
 
       if (sigImage) {
         page.drawImage(sigImage, {
-          x,
-          y,
+          ...at(0, 0),
+          rotate,
           width,
           height,
         });
@@ -120,23 +136,23 @@ export async function generateCertifiedPdf(
       ].join("\n");
 
       page.drawText(auditText, {
-        x,
-        y: y - 55 * scaleY,
-        size: 7 * scaleX,
-        lineHeight: 8.5 * scaleY,
+        ...at(0, -55 * scale),
+        rotate,
+        size: 7 * scale,
+        lineHeight: 8.5 * scale,
         font: helveticaFont,
-        color: rgb(0.227, 0.384, 0.082),
+        color: brand("ink"),
       });
     } else if (field.field_type === "initials") {
       const sig = ownerOf(field);
       const img = await embedImage(pdfDoc, decodeSignerData(sig?.signature_data).initials);
       if (img) {
-        const scale = Math.min(width / img.width, height / img.height);
+        const fit = Math.min(width / img.width, height / img.height);
         page.drawImage(img, {
-          x: x + (width - img.width * scale) / 2,
-          y: y + (height - img.height * scale) / 2,
-          width: img.width * scale,
-          height: img.height * scale,
+          ...at((width - img.width * fit) / 2, (height - img.height * fit) / 2),
+          rotate,
+          width: img.width * fit,
+          height: img.height * fit,
         });
       }
     } else if (field.field_type === "date") {
@@ -147,9 +163,9 @@ export async function generateCertifiedPdf(
         : format(new Date(), "MM/dd/yyyy"));
 
       page.drawText(safe(dateStr), {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 10 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 10 * scale,
         font: helveticaFont,
         color: rgb(0.1, 0.1, 0.1),
       });
@@ -176,18 +192,18 @@ export async function generateCertifiedPdf(
       if (!valStr) continue;
 
       page.drawText(safe(valStr), {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 10 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 10 * scale,
         font: helveticaFont,
         color: rgb(0.1, 0.1, 0.1),
       });
     } else if (field.field_type === "attachment") {
       const fileLabel = safe(`[Attachment: ${field.value || "Not Uploaded"}]`);
       page.drawText(fileLabel, {
-        x: x + 6 * scaleX,
-        y: y + (htmlH / 2 - 4) * scaleY,
-        size: 8.5 * scaleX,
+        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+        rotate,
+        size: 8.5 * scale,
         font: helveticaFont,
         color: rgb(0.08, 0.45, 0.55),
       });
@@ -203,8 +219,8 @@ export async function generateCertifiedPdf(
           }
           if (drawImg) {
             page.drawImage(drawImg, {
-              x,
-              y,
+              ...at(0, 0),
+              rotate,
               width,
               height,
             });
@@ -217,38 +233,40 @@ export async function generateCertifiedPdf(
   }
 
   // 4. Create brand new Digital Completion Certificate page
-  const certPage = pdfDoc.addPage([612, 792]); // Standard US Letter size
+  let certPage = pdfDoc.addPage([612, 792]); // Standard US Letter size
   const { width: pWidth, height: pHeight } = certPage.getSize();
 
   // Color palette definitions
-  const primaryColor = rgb(0.357, 0.631, 0.078); // Brand green #0040ff
-  const secondaryColor = rgb(0.09, 0.176, 0.027); // Deep green #00164f
+  const primaryColor = brand("primary");
+  const secondaryColor = brand("secondary");
   const textDark = rgb(0.2, 0.22, 0.26); // Dark Charcoal
   const textMuted = rgb(0.5, 0.53, 0.58); // Gray
   const borderLight = rgb(0.88, 0.9, 0.92); // Light Gray border
-  const successColor = rgb(0.278, 0.486, 0.075); // Green #0033cc
-  const bgLight = rgb(0.957, 0.984, 0.925); // Light green #eef3ff
+  const successColor = brand("success");
+  const bgLight = brand("tint");
 
-  // Draw Page Borders
-  // External thin blue border
-  certPage.drawRectangle({
-    x: 18,
-    y: 18,
-    width: pWidth - 36,
-    height: pHeight - 36,
-    borderColor: primaryColor,
-    borderWidth: 1,
-  });
+  const drawPageBorders = () => {
+    // External thin blue border
+    certPage.drawRectangle({
+      x: 18,
+      y: 18,
+      width: pWidth - 36,
+      height: pHeight - 36,
+      borderColor: primaryColor,
+      borderWidth: 1,
+    });
 
-  // Internal decorative thin gray border
-  certPage.drawRectangle({
-    x: 22,
-    y: 22,
-    width: pWidth - 44,
-    height: pHeight - 44,
-    borderColor: borderLight,
-    borderWidth: 0.5,
-  });
+    // Internal decorative thin gray border
+    certPage.drawRectangle({
+      x: 22,
+      y: 22,
+      width: pWidth - 44,
+      height: pHeight - 44,
+      borderColor: borderLight,
+      borderWidth: 0.5,
+    });
+  };
+  drawPageBorders();
 
   // Top header colored bar
   certPage.drawRectangle({
@@ -303,6 +321,16 @@ export async function generateCertifiedPdf(
 
   // Document Metadata Table Box
   let currY = pHeight - 100;
+
+  // Signers and events keep going on a new page once they reach the footer.
+  const CONTENT_BOTTOM = 95;
+  const startNewPageIfNeeded = (neededHeight: number): boolean => {
+    if (currY - neededHeight >= CONTENT_BOTTOM) return false;
+    certPage = pdfDoc.addPage([pWidth, pHeight]);
+    drawPageBorders();
+    currY = pHeight - 45;
+    return true;
+  };
 
   certPage.drawRectangle({
     x: 40,
@@ -364,6 +392,7 @@ export async function generateCertifiedPdf(
     const isDepositPaid = depositAmount && Number(depositAmount) > 0;
 
     const boxHeight = isPasscodeUsed ? 82 : 70;
+    startNewPageIfNeeded(boxHeight);
 
     certPage.drawRectangle({
       x: 40,
@@ -551,6 +580,7 @@ export async function generateCertifiedPdf(
   }
 
   currY -= 5;
+  startNewPageIfNeeded(51); // title, table header and at least one row
 
   // Draw Section Title: Chronological Security Audit Trail
   certPage.drawText("CHRONOLOGICAL AUDIT TRAIL LOG", {
@@ -563,22 +593,28 @@ export async function generateCertifiedPdf(
 
   currY -= 15;
 
-  // Draw Audit Log Table Headers
-  const tableHeaderY = currY;
-  certPage.drawRectangle({
-    x: 40,
-    y: tableHeaderY - 14,
-    width: pWidth - 80,
-    height: 14,
-    color: secondaryColor,
-  });
+  const drawAuditTableHeader = () => {
+    const tableHeaderY = currY;
+    certPage.drawRectangle({
+      x: 40,
+      y: tableHeaderY - 14,
+      width: pWidth - 80,
+      height: 14,
+      color: secondaryColor,
+    });
 
-  certPage.drawText("TIMESTAMP", { x: 50, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("EVENT ACTION", { x: 170, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("USER/SIGNATORY", { x: 330, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
-  certPage.drawText("IP & GEOLOCATION", { x: 460, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("TIMESTAMP", { x: 50, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("EVENT ACTION", { x: 170, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("USER/SIGNATORY", { x: 330, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
+    certPage.drawText("IP & GEOLOCATION", { x: 460, y: tableHeaderY - 10, size: 7.5, font: helveticaBold, color: rgb(1, 1, 1) });
 
-  currY -= 14;
+    currY -= 14;
+  };
+  drawAuditTableHeader();
+
+  // Signing page events name the person only in their details, which start "Name (email)".
+  const personIn = (details?: string) =>
+    signatories.find((s) => details?.startsWith(`${s.name} (${s.email})`))?.name || details?.match(/ by owner \((.+)\)/)?.[1];
 
   // When no audit log was stored, fall back to what the signer rows really
   // recorded (each signature with its IP and time). Never invent events.
@@ -595,14 +631,16 @@ export async function generateCertifiedPdf(
       created_at: s.signed_at || document.updated_at,
     }));
 
-  // Limit display to the 6 most recent events to prevent overflowing the letter size page
-  const sortedLogs = [...activeAuditLogs]
-    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-    .slice(0, 6);
+  // Every event is listed: a cut-off trail could leave out the signatures themselves.
+  const sortedLogs = [...activeAuditLogs].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  );
 
   for (let idx = 0; idx < sortedLogs.length; idx++) {
     const log = sortedLogs[idx];
-    const rowY = currY - (idx * 22);
+    if (startNewPageIfNeeded(22)) drawAuditTableHeader();
+    const rowY = currY;
+    currY -= 22;
 
     // Row alternating background
     certPage.drawRectangle({
@@ -625,7 +663,7 @@ export async function generateCertifiedPdf(
     else if ((log as any).action) actionLabel = String((log as any).action).replace(/^./, (c) => c.toUpperCase());
 
     certPage.drawText(actionLabel, { x: 170, y: rowY - 14, size: 7.5, font: helveticaBold, color: textDark });
-    certPage.drawText(safe(log.name || log.email || "System"), { x: 330, y: rowY - 14, size: 7.5, font: helveticaFont, color: textDark });
+    certPage.drawText(safe(log.name || log.email || personIn((log as any).details) || "System"), { x: 330, y: rowY - 14, size: 7.5, font: helveticaFont, color: textDark });
 
     const ipGeo = `${log.ip_address || "N/A"} (${log.location || "N/A"})`;
     const truncatedIpGeo = ipGeo.length > 25 ? ipGeo.substring(0, 24) + "..." : ipGeo;
@@ -685,5 +723,6 @@ export async function generateCertifiedPdf(
     color: primaryColor,
   });
 
+  await finishText();
   return await pdfDoc.save();
 }

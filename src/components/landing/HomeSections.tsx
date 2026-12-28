@@ -234,7 +234,7 @@ function TrustSection() {
           </p>
           <Link
             to="/security"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#2a5cff] px-5 py-3 text-sm font-semibold text-[#00164f] transition hover:bg-[#5c86ff]"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#2a5cff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0040ff]"
           >
             <FontAwesomeIcon icon={faShieldHalved} className="h-4 w-4" /> How we keep documents safe
           </Link>

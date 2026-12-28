@@ -76,6 +76,22 @@ const es: Dictionary = {
   "auth.googleSignUp": "Registrarse con Google",
   "auth.stepCreate": "Crea una cuenta",
   "auth.stepActivate": "Activa tu prueba",
+  "auth.reset.title": "Restablece tu contraseña",
+  "auth.reset.subtitle": "Elige una nueva contraseña para tu cuenta.",
+  "auth.reset.new": "Nueva contraseña",
+  "auth.reset.repeat": "Repite la nueva contraseña",
+  "auth.reset.save": "Guardar nueva contraseña",
+  "auth.reset.mismatch": "Las contraseñas no coinciden.",
+  "auth.reset.done": "Contraseña cambiada",
+  "auth.reset.doneDetail": "Has iniciado sesión con tu nueva contraseña.",
+  "auth.reset.expired": "Este enlace ha caducado o ya se ha usado",
+  "auth.reset.expiredDetail": "Vuelve a iniciar sesión y elige «¿Olvidaste tu contraseña?» para recibir uno nuevo.",
+  "auth.reset.back": "Volver a iniciar sesión",
+  "auth.reset.needEmail": "Primero escribe tu correo electrónico",
+  "auth.reset.needEmailDetail": "Después vuelve a elegir «¿Olvidaste tu contraseña?» y te enviaremos un enlace.",
+  "auth.reset.sent": "Revisa tu correo",
+  "auth.reset.sentDetail": "Si existe una cuenta con esta dirección, le hemos enviado un enlace para restablecer la contraseña.",
+  "auth.reset.failed": "Algo salió mal. Inténtalo de nuevo en un momento.",
 };
 
 export default es;

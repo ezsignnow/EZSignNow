@@ -212,6 +212,13 @@ export interface SignerPayload {
   userAgent?: string;
   senderEmail?: string; // who sent the envelope, for decline/complete notices
   senderName?: string;
+  passcode?: PasscodeCheck; // set when the sender protected this signer with a passcode
+}
+
+/** A salted hash of a signer's passcode. The passcode itself is never stored. */
+export interface PasscodeCheck {
+  salt: string;
+  hash: string;
 }
 
 export function decodeSignerData(raw: string | null | undefined): SignerPayload {
@@ -231,6 +238,31 @@ export function decodeSignerData(raw: string | null | undefined): SignerPayload 
 
 export function encodeSignerData(payload: Omit<SignerPayload, "v"> | SignerPayload): string {
   return JSON.stringify({ ...payload, v: 2 });
+}
+
+const PASSCODE_ITERATIONS = 310_000;
+
+async function derivePasscodeHash(code: string, saltHex: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(code.trim()), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(saltHex), iterations: PASSCODE_ITERATIONS },
+    key,
+    256,
+  );
+  return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Builds the check that travels with the signer's row, so the signing page
+ * can ask for the passcode on the signer's own device.
+ */
+export async function createPasscodeCheck(code: string): Promise<PasscodeCheck> {
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  return { salt, hash: await derivePasscodeHash(code, salt) };
+}
+
+export async function passcodeMatches(code: string, check: PasscodeCheck): Promise<boolean> {
+  return (await derivePasscodeHash(code, check.salt)) === check.hash;
 }
 
 /** The signature image for a signatory row, whichever format it was saved in. */

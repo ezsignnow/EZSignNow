@@ -8,6 +8,8 @@ import { SignatoryManager, Signatory, signatoryColors, renumberSteps } from "@/c
 import {
   CHOICE_FIELD_TYPES,
   FIELD_TYPE_LABELS,
+  createPasscodeCheck,
+  decodeSignerData,
   defaultFieldSize,
   encodeSignerData,
   insertFieldRows,
@@ -44,7 +46,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BrandLogo } from "@/components/layout/BrandLogo";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, apiJsonHeaders } from "@/lib/api";
+
+const ALREADY_SENT_TITLE = "This document was already sent";
+const ALREADY_SENT_DESCRIPTION = "Its signers and fields can't be changed any more. To change them, start a new document.";
 
 export default function PrepareDocument() {
   const { id } = useParams<{ id: string }>();
@@ -174,6 +179,15 @@ export default function PrepareDocument() {
           variant: "destructive",
         });
         navigate("/dashboard");
+        return;
+      }
+
+      // Once a document is out for signature, saving here would replace its
+      // signers: their signatures would be lost and their links would stop
+      // working. Going Back after sending used to land on this page.
+      if (data.status !== "draft") {
+        toast({ title: ALREADY_SENT_TITLE, description: ALREADY_SENT_DESCRIPTION });
+        navigate(`/document/${id}/view`, { replace: true });
         return;
       }
 
@@ -361,6 +375,13 @@ export default function PrepareDocument() {
     setFields([...fields, newField]);
   };
 
+  /** Throws unless the document is still a draft: another tab may have sent it since this page loaded. */
+  const assertStillDraft = async () => {
+    const { data, error } = await supabase.from("documents").select("status").eq("id", id).single();
+    if (error) throw error;
+    if (data.status !== "draft") throw new Error(ALREADY_SENT_TITLE);
+  };
+
   /** Saves signers and fields. Returns the saved signer rows, or null when the save failed. */
   const handleSave = async (opts: { quiet?: boolean } = {}): Promise<any[] | null> => {
     if (!id) return null;
@@ -371,6 +392,25 @@ export default function PrepareDocument() {
     localStorage.removeItem(`document_strict_routing_${id}`);
 
     try {
+      await assertStillDraft();
+
+      // The sender's address rides along with each signer so a signer who
+      // declines (and has no access to the sender's profile) can notify them.
+      // So does a hash of the signer's passcode, if one was set: the signer
+      // opens the link on their own device, where this browser's
+      // localStorage can't be read. When this browser doesn't know the
+      // passcode (the document was prepared elsewhere), keep the saved hash.
+      const signerData = await Promise.all(
+        signatories.map(async (s) => {
+          const code = (s.access_code || s.passcode || "").trim();
+          return encodeSignerData({
+            senderEmail: user?.email || undefined,
+            senderName: (user?.user_metadata as { full_name?: string } | undefined)?.full_name || undefined,
+            passcode: code ? await createPasscodeCheck(code) : decodeSignerData(s.signature_data).passcode,
+          });
+        })
+      );
+
       // Save signatories
       await supabase.from("signatories").delete().eq("document_id", id);
 
@@ -379,30 +419,24 @@ export default function PrepareDocument() {
       // already round-trips correctly on reload (see `savedDepositFee` in
       // fetchDocument above).
 
-      // The sender's address rides along with each signer so a signer who
-      // declines (and has no access to the sender's profile) can notify them.
-      const senderData = encodeSignerData({
-        senderEmail: user?.email || undefined,
-        senderName: (user?.user_metadata as any)?.full_name || undefined,
-      });
-
       let insertedSignatories: any[] = [];
       if (signatories.length > 0) {
         const { data: sigData, error: sigError } = await supabase
           .from("signatories")
           .insert(
-            signatories.map((s) => ({
+            signatories.map((s, i) => ({
               document_id: id,
               email: s.email,
               name: s.name,
               // Signing step; signers sharing a step sign at the same time.
               // Copy recipients are stored as 0 (see lib/signing/workflow.ts).
               order_num: s.role === "cc" ? 0 : signInOrder ? Math.max(1, s.order_num || 1) : 1,
-              signature_data: senderData,
+              signature_data: signerData[i],
               // The live `signatories` table has no access_code column —
               // inserting one throws "Could not find the 'access_code'
               // column ... in the schema cache" and aborts this whole save.
-              // The passcode is persisted via localStorage just below.
+              // The passcode's hash travels in signature_data; the sender's own
+              // copy is kept in localStorage just below.
             }))
           )
           .select();
@@ -507,6 +541,21 @@ export default function PrepareDocument() {
       return;
     }
 
+    // Removing a signer leaves their fields without an owner. With one signer
+    // left those fields are theirs; with several, nobody could fill them in.
+    const unassigned = fields.filter(
+      (f) => f.type !== "label" && (f.signatoryIndex === null || !signatories[f.signatoryIndex])
+    );
+    if (signers.length > 1 && unassigned.length > 0) {
+      toast({
+        title: "Some fields have no signer",
+        description: "Double-click each field with no name on it to choose who fills it in, or delete it.",
+        variant: "destructive",
+      });
+      setStep(2);
+      return;
+    }
+
     const emptyChoices = fields.filter((f) => CHOICE_FIELD_TYPES.has(f.type) && (f.options?.length || 0) < 2);
     if (emptyChoices.length > 0) {
       toast({
@@ -543,9 +592,7 @@ export default function PrepareDocument() {
       try {
         const response = await fetch(apiUrl("/api/send-signing-email"), {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await apiJsonHeaders(),
           body: JSON.stringify({
             signatories: invited.map((r) => ({ name: r.name, email: r.email, signerId: r.id })),
             documentId: id,
@@ -649,20 +696,21 @@ export default function PrepareDocument() {
       )}
 
       {/* Header bar matching Signaturely */}
-      <header className="border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-6 py-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] shrink-0 transition-colors">
-        <BrandLogo onClick={() => navigate("/dashboard")} className="cursor-pointer" />
+      <header className="border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 px-4 sm:px-6 py-4 flex items-center justify-end xl:justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] shrink-0 transition-colors">
+        {/* Below xl there is only room for the controls; the app's top bar or sidebar already shows the logo. */}
+        <BrandLogo onClick={() => navigate("/dashboard")} className="cursor-pointer hidden xl:flex" />
 
         <div className="flex items-center gap-6">
           {/* Monthly usage */}
           {isPremium ? (
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
               <span className="bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-full text-[11px] font-bold">
                 Active
               </span>
               <span>Business Trial plan</span>
             </div>
           ) : (
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full text-[11px] font-bold">
                 {statsLoading ? "..." : stats.total} of 3
               </span>
@@ -793,7 +841,7 @@ export default function PrepareDocument() {
       
       <main className="container mx-auto px-6 py-5 max-w-[1400px]">
         {/* Header Controls */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 dark:border-slate-800 pb-5">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => navigate("/dashboard")} 
@@ -811,7 +859,7 @@ export default function PrepareDocument() {
                     {document?.title || "Untitled Document"}
                   </h1>
                 </div>
-                <div className="flex items-center gap-2 mt-1.5">
+                <div className="flex flex-wrap items-center gap-2 mt-1.5">
                   <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 1 ? "bg-[#0040ff] text-white" : step > 1 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>1. Recipients</span>
                   <span className="text-slate-300 dark:text-slate-600">/</span>
                   <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${step === 2 ? "bg-[#0040ff] text-white" : step > 2 ? "bg-[#2a5cff]/15 text-[#002ba3] dark:text-[#93b1ff]" : "text-slate-400"}`}>2. Fields</span>
@@ -821,7 +869,7 @@ export default function PrepareDocument() {
               </div>
             </div>
           </div>
-          <div className="flex gap-2.5 items-center">
+          <div className="flex flex-wrap gap-2.5 items-center">
             {step > 1 && (
               <Button 
                 variant="outline" 

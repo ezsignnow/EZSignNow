@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, setSigningDocumentScope } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { SignaturePad, SignaturePadRef } from "@/components/signature/SignaturePad";
@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/dialog";
 import { fallbackService, AuditLog } from "@/utils/fallbackService";
 import { generateCertifiedPdf } from "@/utils/pdfGenerator";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, apiJsonHeaders } from "@/lib/api";
 import {
   ELECTRONIC_RECORDS_DISCLOSURE,
   ELECTRONIC_RECORDS_DISCLOSURE_VERSION,
@@ -58,6 +58,7 @@ import {
   isCopyRecipient,
   isFieldComplete,
   normalizeFieldRow,
+  passcodeMatches,
   signatureImage,
   signersOnly,
   signersWhoseTurn,
@@ -69,6 +70,9 @@ const DIALOG_FIELD_TYPES = new Set(["text", "name", "number", "date", "dropdown"
 /** Field types whose completion isn't checked (no working input exists for them yet). */
 const UNCHECKED_FIELD_TYPES = new Set(["label", "attachment", "drawing"]);
 
+/** Shown when the signer's row is gone or no longer pending, e.g. the sender deleted or changed the document. */
+const LINK_OUT_OF_DATE = "This signing link may be invalid or the document has been removed.";
+
 interface SignerDraft {
   signature?: string;
   initials?: string;
@@ -77,6 +81,10 @@ interface SignerDraft {
 
 export default function ViewDocument() {
   const { id } = useParams<{ id: string }>();
+  // Scope public signing access to this document before any query runs
+  // (set during render so the first effects already send it).
+  setSigningDocumentScope(id ?? null);
+  useEffect(() => () => setSigningDocumentScope(null), []);
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -289,7 +297,7 @@ export default function ViewDocument() {
       if (error || !data) {
         toast({
           title: "Document not found",
-          description: "This signing link may be invalid or the document has been removed.",
+          description: LINK_OUT_OF_DATE,
           variant: "destructive",
         });
         // Navigate to home for unauthenticated users, dashboard for logged-in owners
@@ -337,7 +345,10 @@ export default function ViewDocument() {
         await fallbackService.createAuditLog(
           id,
           "opened",
-          user ? `Document opened by owner (${user?.email || "unknown"})` : `Document opened for signing`
+          // Signers can have accounts too, so being signed in doesn't make someone the owner.
+          user && user.id === data.owner_id
+            ? `Document opened by owner (${user.email || "unknown"})`
+            : `Document opened for signing`
         );
         const logs = await fallbackService.fetchAuditLogs(id);
         setAuditLogs(logs);
@@ -370,7 +381,7 @@ export default function ViewDocument() {
     try {
       await fetch(apiUrl("/api/send-action-email"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await apiJsonHeaders(),
         body: JSON.stringify({ documentTitle: document?.title || document?.file_name || "Document", documentId: id, ...body }),
       });
     } catch (err) {
@@ -476,8 +487,9 @@ export default function ViewDocument() {
       const previous = decodeSignerData(signer.signature_data);
       const signedAt = new Date().toISOString();
 
-      // Update the signatory record
-      const { error: updateError } = await supabase
+      // Update the signatory record. An update that matches no row isn't an
+      // error to Supabase, so ask for the row back to know it was saved.
+      const { data: savedRows, error: updateError } = await supabase
         .from("signatories")
         .update({
           status: "signed",
@@ -494,12 +506,15 @@ export default function ViewDocument() {
           ip_address: ipAddress,
           location: location,
         } as any)
-        .eq("id", signer.id);
+        .eq("id", signer.id)
+        .eq("status", "pending")
+        .select("id");
 
       if (updateError) {
         console.error("Signatory update error:", updateError);
         throw new Error(updateError.message);
       }
+      if (!savedRows?.length) throw new Error(LINK_OUT_OF_DATE);
 
       try {
         await fallbackService.createAuditLog(
@@ -585,7 +600,7 @@ export default function ViewDocument() {
           try {
             await fetch(apiUrl("/api/send-signing-email"), {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: await apiJsonHeaders(),
               body: JSON.stringify({
                 signatories: next.map((s) => ({ name: s.name, email: s.email, signerId: s.id })),
                 documentId: id,
@@ -676,7 +691,7 @@ export default function ViewDocument() {
     try {
       const previous = decodeSignerData(currentSigner.signature_data);
       const declinedAt = new Date().toISOString();
-      const { error } = await supabase
+      const { data: savedRows, error } = await supabase
         .from("signatories")
         .update({
           status: "declined",
@@ -688,8 +703,11 @@ export default function ViewDocument() {
             userAgent: navigator.userAgent,
           }),
         })
-        .eq("id", currentSigner.id);
+        .eq("id", currentSigner.id)
+        .eq("status", "pending")
+        .select("id");
       if (error) throw new Error(error.message);
+      if (!savedRows?.length) throw new Error(LINK_OUT_OF_DATE);
 
       try {
         await fallbackService.createAuditLog(
@@ -851,7 +869,9 @@ export default function ViewDocument() {
   const requiredPasscode = canSign && currentSigner
     ? (currentSigner.access_code || localStorage.getItem(`signatory_passcode_${id}_${currentSigner.email}`) || "")
     : "";
-  const needsPasscode = !!requiredPasscode && !passcodeVerified;
+  // Set by the sender and stored with the signer, so it works on any device.
+  const passcodeCheck = canSign && currentSigner ? decodeSignerData(currentSigner.signature_data).passcode : undefined;
+  const needsPasscode = (!!passcodeCheck || !!requiredPasscode) && !passcodeVerified;
 
   // A signer who opens their link before their step has started waits here.
   const waitingOn = signersWhoseTurn(signatories);
@@ -1041,8 +1061,11 @@ export default function ViewDocument() {
     setVerifyingPasscode(true);
     setPasscodeError(false);
     
-    setTimeout(() => {
-      if (enteredPasscode === requiredPasscode) {
+    setTimeout(async () => {
+      const matches = passcodeCheck
+        ? await passcodeMatches(enteredPasscode, passcodeCheck).catch(() => false)
+        : enteredPasscode === requiredPasscode;
+      if (matches) {
         setPasscodeVerified(true);
         toast({
           title: "Access Granted",
@@ -1486,9 +1509,9 @@ export default function ViewDocument() {
                         <span>{format(new Date(log.created_at), "HH:mm:ss")}</span>
                       </div>
                       <p className="font-medium text-slate-700 mt-0.5">{log.details}</p>
-                      {log.location && (
+                      {(log.ip_address || log.location) && (
                         <p className="text-[10px] text-slate-400 mt-0.5 font-semibold">
-                          Via: {log.ip_address} ({log.location})
+                          Via: {log.ip_address || "IP not recorded"} ({log.location || "location not recorded"})
                         </p>
                       )}
                     </div>

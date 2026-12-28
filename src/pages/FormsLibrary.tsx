@@ -265,7 +265,7 @@ export default function FormsLibrary() {
       <Navbar />
 
       {/* Hero Banner */}
-      <section className="relative overflow-hidden pt-32 pb-16 bg-gradient-to-br from-slate-900 via-secondary to-slate-950 text-white border-b border-border/10">
+      <section className="relative overflow-hidden pt-32 pb-16 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-950 text-white border-b border-border/10">
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
         <div className="container mx-auto px-4 max-w-6xl relative z-10 text-left">
           <div className="space-y-4">
@@ -275,7 +275,7 @@ export default function FormsLibrary() {
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-[1.1]">
-              Free E-Signable <span className="text-primary bg-clip-text bg-gradient-to-r from-primary to-cyan-400">Forms Library</span>
+              Free E-Signable <span className="text-blue-300">Forms Library</span>
             </h1>
             
             <p className="text-slate-300 text-sm sm:text-md max-w-3xl leading-relaxed">

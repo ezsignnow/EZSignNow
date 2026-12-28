@@ -76,6 +76,22 @@ const hi: Dictionary = {
   "auth.googleSignUp": "Google से साइन अप करें",
   "auth.stepCreate": "खाता बनाएँ",
   "auth.stepActivate": "अपना ट्रायल सक्रिय करें",
+  "auth.reset.title": "अपना पासवर्ड रीसेट करें",
+  "auth.reset.subtitle": "अपने खाते के लिए नया पासवर्ड चुनें।",
+  "auth.reset.new": "नया पासवर्ड",
+  "auth.reset.repeat": "नया पासवर्ड दोबारा लिखें",
+  "auth.reset.save": "नया पासवर्ड सहेजें",
+  "auth.reset.mismatch": "पासवर्ड मेल नहीं खाते।",
+  "auth.reset.done": "पासवर्ड बदल गया",
+  "auth.reset.doneDetail": "आप अपने नए पासवर्ड से साइन इन हैं।",
+  "auth.reset.expired": "यह लिंक समाप्त हो गया है या पहले ही इस्तेमाल हो चुका है",
+  "auth.reset.expiredDetail": "नया लिंक पाने के लिए साइन इन पेज पर जाकर \"पासवर्ड भूल गए?\" चुनें।",
+  "auth.reset.back": "साइन इन पर वापस जाएँ",
+  "auth.reset.needEmail": "पहले अपना ईमेल पता लिखें",
+  "auth.reset.needEmailDetail": "फिर दोबारा \"पासवर्ड भूल गए?\" चुनें और हम आपको रीसेट लिंक भेजेंगे।",
+  "auth.reset.sent": "अपना ईमेल देखें",
+  "auth.reset.sentDetail": "अगर इस पते से कोई खाता है, तो हमने उस पर पासवर्ड रीसेट करने का लिंक भेज दिया है।",
+  "auth.reset.failed": "कुछ गड़बड़ हो गई। थोड़ी देर बाद फिर कोशिश करें।",
 };
 
 export default hi;

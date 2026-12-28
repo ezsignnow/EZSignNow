@@ -53,7 +53,7 @@ export default function Security() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-slate-900 via-secondary to-slate-950 text-white border-b border-border/10">
+      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-950 text-white border-b border-border/10">
         {/* Ambient Glows */}
         <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#1e293b]/10 blur-3xl pointer-events-none" />
@@ -66,7 +66,7 @@ export default function Security() {
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] mb-6">
             Security, Trust, and <br />
-            <span className="text-primary bg-clip-text bg-gradient-to-r from-primary to-cyan-400">Legal Compliance</span>
+            <span className="text-blue-300">Legal Compliance</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mb-10 leading-relaxed">

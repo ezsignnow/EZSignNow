@@ -43,7 +43,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, apiJsonHeaders } from "@/lib/api";
 import { displayStatus, signersWhoseTurn } from "@/lib/signing/workflow";
 
 interface Document {
@@ -56,6 +56,14 @@ interface Document {
   updated_at: string;
   /** Signer statuses, used to show "declined" (a signer can't update the document row). */
   signatories?: { status: string }[];
+}
+
+const DATE_FILTER_DAYS: Record<string, number> = { week: 7, month: 30 };
+
+/** True when createdAt falls inside the "Last 7 days" / "Last 30 days" filter ("all" matches everything). */
+function createdWithin(createdAt: string, filter: string): boolean {
+  const days = DATE_FILTER_DAYS[filter];
+  return !days || Date.now() - new Date(createdAt).getTime() <= days * 24 * 60 * 60 * 1000;
 }
 
 export function DocumentList() {
@@ -205,6 +213,15 @@ export function DocumentList() {
 
   const handleDelete = async (id: string) => {
     try {
+      // Remove the stored PDF as well; deleting the row alone would leave the
+      // file in the bucket. It goes first, so a failure can be retried from
+      // the list instead of leaving a file nobody can find again.
+      const path = documents.find((d) => d.id === id)?.file_url?.split("/documents/")[1];
+      if (user && path?.startsWith(`${user.id}/`)) {
+        const { error: fileError } = await supabase.storage.from("documents").remove([decodeURIComponent(path)]);
+        if (fileError) throw fileError;
+      }
+
       const { error } = await supabase.from("documents").delete().eq("id", id);
       if (error) throw error;
       
@@ -247,7 +264,7 @@ export function DocumentList() {
       try {
         const response = await fetch(apiUrl("/api/send-signing-email"), {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: await apiJsonHeaders(),
           body: JSON.stringify({
             signatories: due.map((s) => ({ name: s.name, email: s.email, signerId: s.id })),
             documentId: doc.id,
@@ -327,7 +344,10 @@ export function DocumentList() {
       matchesStatus = doc.status === statusFilter;
     }
 
-    return matchesSearch && matchesStatus;
+    // 3. Date filter, by when the document was created
+    const matchesDate = createdWithin(doc.created_at, dateFilter);
+
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   const getStatusConfig = (status: string) => {
@@ -412,7 +432,7 @@ export function DocumentList() {
             <FontAwesomeIcon icon={faChevronDown} className="absolute right-3 top-3.5 h-3 w-3 text-slate-400 pointer-events-none" />
           </div>
 
-          {/* Date Selector mock */}
+          {/* Date Dropdown */}
           <div className="relative">
             <select 
               value={dateFilter}
@@ -461,7 +481,8 @@ export function DocumentList() {
         </Card>
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
-          <div className="overflow-x-auto">
+          {/* relative keeps the visually hidden "Actions" heading inside this scroller; without it phones scroll the whole page sideways */}
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left border-collapse select-none">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500 dark:bg-slate-950/40 dark:border-slate-800">
