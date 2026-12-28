@@ -2347,3 +2347,5 @@
 2537	Funciones
 2538	Este documento ya se envió
 2539	Ya no se pueden cambiar sus firmantes ni sus campos. Para cambiarlos, crea un documento nuevo.
+2540	Algunos campos no tienen firmante
+2541	Haz doble clic en cada campo sin nombre para elegir quién lo rellena, o elimínalo.

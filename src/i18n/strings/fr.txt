@@ -2347,3 +2347,5 @@
 2537	Fonctionnalités
 2538	Ce document a déjà été envoyé
 2539	Ses signataires et ses champs ne peuvent plus être modifiés. Pour les modifier, créez un nouveau document.
+2540	Certains champs n'ont pas de signataire
+2541	Double-cliquez sur chaque champ sans nom pour choisir qui le remplit, ou supprimez-le.

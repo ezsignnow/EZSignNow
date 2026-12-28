@@ -2537,3 +2537,5 @@
 2537	Features
 2538	This document was already sent
 2539	Its signers and fields can't be changed any more. To change them, start a new document.
+2540	Some fields have no signer
+2541	Double-click each field with no name on it to choose who fills it in, or delete it.

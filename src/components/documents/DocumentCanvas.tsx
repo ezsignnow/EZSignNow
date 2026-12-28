@@ -427,6 +427,7 @@ export function DocumentCanvas({
                           aria-label="Signer for this field"
                           className="w-full h-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2 text-xs text-slate-800 dark:text-slate-100"
                         >
+                          {field.signatoryIndex === null && <option value="">Signer for this field</option>}
                           {signatories.map((s, i) =>
                             s.role === "cc" ? null : (
                               <option key={i} value={i}>
