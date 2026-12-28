@@ -70,6 +70,9 @@ const DIALOG_FIELD_TYPES = new Set(["text", "name", "number", "date", "dropdown"
 /** Field types whose completion isn't checked (no working input exists for them yet). */
 const UNCHECKED_FIELD_TYPES = new Set(["label", "attachment", "drawing"]);
 
+/** Shown when the signer's row is gone or no longer pending, e.g. the sender deleted or changed the document. */
+const LINK_OUT_OF_DATE = "This signing link may be invalid or the document has been removed.";
+
 interface SignerDraft {
   signature?: string;
   initials?: string;
@@ -294,7 +297,7 @@ export default function ViewDocument() {
       if (error || !data) {
         toast({
           title: "Document not found",
-          description: "This signing link may be invalid or the document has been removed.",
+          description: LINK_OUT_OF_DATE,
           variant: "destructive",
         });
         // Navigate to home for unauthenticated users, dashboard for logged-in owners
@@ -342,7 +345,10 @@ export default function ViewDocument() {
         await fallbackService.createAuditLog(
           id,
           "opened",
-          user ? `Document opened by owner (${user?.email || "unknown"})` : `Document opened for signing`
+          // Signers can have accounts too, so being signed in doesn't make someone the owner.
+          user && user.id === data.owner_id
+            ? `Document opened by owner (${user.email || "unknown"})`
+            : `Document opened for signing`
         );
         const logs = await fallbackService.fetchAuditLogs(id);
         setAuditLogs(logs);
@@ -481,8 +487,9 @@ export default function ViewDocument() {
       const previous = decodeSignerData(signer.signature_data);
       const signedAt = new Date().toISOString();
 
-      // Update the signatory record
-      const { error: updateError } = await supabase
+      // Update the signatory record. An update that matches no row isn't an
+      // error to Supabase, so ask for the row back to know it was saved.
+      const { data: savedRows, error: updateError } = await supabase
         .from("signatories")
         .update({
           status: "signed",
@@ -499,12 +506,15 @@ export default function ViewDocument() {
           ip_address: ipAddress,
           location: location,
         } as any)
-        .eq("id", signer.id);
+        .eq("id", signer.id)
+        .eq("status", "pending")
+        .select("id");
 
       if (updateError) {
         console.error("Signatory update error:", updateError);
         throw new Error(updateError.message);
       }
+      if (!savedRows?.length) throw new Error(LINK_OUT_OF_DATE);
 
       try {
         await fallbackService.createAuditLog(
@@ -681,7 +691,7 @@ export default function ViewDocument() {
     try {
       const previous = decodeSignerData(currentSigner.signature_data);
       const declinedAt = new Date().toISOString();
-      const { error } = await supabase
+      const { data: savedRows, error } = await supabase
         .from("signatories")
         .update({
           status: "declined",
@@ -693,8 +703,11 @@ export default function ViewDocument() {
             userAgent: navigator.userAgent,
           }),
         })
-        .eq("id", currentSigner.id);
+        .eq("id", currentSigner.id)
+        .eq("status", "pending")
+        .select("id");
       if (error) throw new Error(error.message);
+      if (!savedRows?.length) throw new Error(LINK_OUT_OF_DATE);
 
       try {
         await fallbackService.createAuditLog(
