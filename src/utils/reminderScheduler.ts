@@ -11,6 +11,7 @@ interface Signatory {
   order_num: number;
   status: string;
   signed_at?: string | null;
+  created_at?: string | null;
   access_code?: string | null;
 }
 
@@ -28,6 +29,16 @@ interface Document {
 // a 60s scan interval, it was sending real reminder emails often enough to
 // exhaust the mail provider's daily send quota within hours.
 const REMINDER_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+/**
+ * When the signers whose turn it is were invited: when the document was sent
+ * (sending it saves the signer rows), or when the last person before them signed.
+ */
+function invitedAt(sig: Signatory, all: Signatory[]): number {
+  const earlier = all.filter((s) => s.order_num > 0 && s.order_num < sig.order_num);
+  const times = [sig.created_at, ...earlier.map((s) => s.signed_at)].map((t) => (t ? Date.parse(t) : 0));
+  return Math.max(...times.filter((t) => !Number.isNaN(t)), 0);
+}
 
 let schedulerIntervalId: any = null;
 
@@ -103,12 +114,11 @@ export const reminderScheduler = {
           const lastSentStr = localStorage.getItem(lastReminderKey);
           const now = Date.now();
 
-          if (lastSentStr) {
-            const lastSent = Number(lastSentStr);
-            if (now - lastSent < REMINDER_COOLDOWN_MS) {
-              console.log(`[Reminder Scheduler] Skipping signatory ${sig.email} - reminder sent too recently.`);
-              continue;
-            }
+          // The invitation counts too: nobody gets a reminder right after it.
+          const lastContact = Math.max(Number(lastSentStr) || 0, invitedAt(sig, signatories));
+          if (now - lastContact < REMINDER_COOLDOWN_MS) {
+            console.log(`[Reminder Scheduler] Skipping signatory ${sig.email} - contacted too recently.`);
+            continue;
           }
 
           // Trigger Zoho SMTP email
@@ -139,6 +149,10 @@ export const reminderScheduler = {
 
           // Store reminder timestamp to enforce cooldown
           localStorage.setItem(lastReminderKey, String(now));
+
+          // The audit trail only lists reminders that went out. The cooldown above
+          // still applies, so a mail outage doesn't cause a retry on every scan.
+          if (!emailDispatched) continue;
           dispatchedCount++;
 
           // Create audit log entry
