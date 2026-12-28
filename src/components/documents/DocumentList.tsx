@@ -205,6 +205,15 @@ export function DocumentList() {
 
   const handleDelete = async (id: string) => {
     try {
+      // Remove the stored PDF as well; deleting the row alone would leave the
+      // file in the bucket. It goes first, so a failure can be retried from
+      // the list instead of leaving a file nobody can find again.
+      const path = documents.find((d) => d.id === id)?.file_url?.split("/documents/")[1];
+      if (user && path?.startsWith(`${user.id}/`)) {
+        const { error: fileError } = await supabase.storage.from("documents").remove([decodeURIComponent(path)]);
+        if (fileError) throw fileError;
+      }
+
       const { error } = await supabase.from("documents").delete().eq("id", id);
       if (error) throw error;
       
