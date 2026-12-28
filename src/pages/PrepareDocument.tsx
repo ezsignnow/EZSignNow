@@ -8,6 +8,8 @@ import { SignatoryManager, Signatory, signatoryColors, renumberSteps } from "@/c
 import {
   CHOICE_FIELD_TYPES,
   FIELD_TYPE_LABELS,
+  createPasscodeCheck,
+  decodeSignerData,
   defaultFieldSize,
   encodeSignerData,
   insertFieldRows,
@@ -371,6 +373,23 @@ export default function PrepareDocument() {
     localStorage.removeItem(`document_strict_routing_${id}`);
 
     try {
+      // The sender's address rides along with each signer so a signer who
+      // declines (and has no access to the sender's profile) can notify them.
+      // So does a hash of the signer's passcode, if one was set: the signer
+      // opens the link on their own device, where this browser's
+      // localStorage can't be read. When this browser doesn't know the
+      // passcode (the document was prepared elsewhere), keep the saved hash.
+      const signerData = await Promise.all(
+        signatories.map(async (s) => {
+          const code = (s.access_code || s.passcode || "").trim();
+          return encodeSignerData({
+            senderEmail: user?.email || undefined,
+            senderName: (user?.user_metadata as { full_name?: string } | undefined)?.full_name || undefined,
+            passcode: code ? await createPasscodeCheck(code) : decodeSignerData(s.signature_data).passcode,
+          });
+        })
+      );
+
       // Save signatories
       await supabase.from("signatories").delete().eq("document_id", id);
 
@@ -379,30 +398,24 @@ export default function PrepareDocument() {
       // already round-trips correctly on reload (see `savedDepositFee` in
       // fetchDocument above).
 
-      // The sender's address rides along with each signer so a signer who
-      // declines (and has no access to the sender's profile) can notify them.
-      const senderData = encodeSignerData({
-        senderEmail: user?.email || undefined,
-        senderName: (user?.user_metadata as any)?.full_name || undefined,
-      });
-
       let insertedSignatories: any[] = [];
       if (signatories.length > 0) {
         const { data: sigData, error: sigError } = await supabase
           .from("signatories")
           .insert(
-            signatories.map((s) => ({
+            signatories.map((s, i) => ({
               document_id: id,
               email: s.email,
               name: s.name,
               // Signing step; signers sharing a step sign at the same time.
               // Copy recipients are stored as 0 (see lib/signing/workflow.ts).
               order_num: s.role === "cc" ? 0 : signInOrder ? Math.max(1, s.order_num || 1) : 1,
-              signature_data: senderData,
+              signature_data: signerData[i],
               // The live `signatories` table has no access_code column —
               // inserting one throws "Could not find the 'access_code'
               // column ... in the schema cache" and aborts this whole save.
-              // The passcode is persisted via localStorage just below.
+              // The passcode's hash travels in signature_data; the sender's own
+              // copy is kept in localStorage just below.
             }))
           )
           .select();
