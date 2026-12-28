@@ -2345,3 +2345,5 @@
 2529	Portal de plantillas
 2530	Tres pasos desde un PDF en tu escritorio hasta un acuerdo firmado del que todos tienen copia.
 2537	Funciones
+2540	Algunos campos no tienen firmante
+2541	Haz doble clic en cada campo sin nombre para elegir quién lo rellena, o elimínalo.

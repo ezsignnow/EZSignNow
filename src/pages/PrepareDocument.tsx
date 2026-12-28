@@ -507,6 +507,21 @@ export default function PrepareDocument() {
       return;
     }
 
+    // Removing a signer leaves their fields without an owner. With one signer
+    // left those fields are theirs; with several, nobody could fill them in.
+    const unassigned = fields.filter(
+      (f) => f.type !== "label" && (f.signatoryIndex === null || !signatories[f.signatoryIndex])
+    );
+    if (signers.length > 1 && unassigned.length > 0) {
+      toast({
+        title: "Some fields have no signer",
+        description: "Double-click each field with no name on it to choose who fills it in, or delete it.",
+        variant: "destructive",
+      });
+      setStep(2);
+      return;
+    }
+
     const emptyChoices = fields.filter((f) => CHOICE_FIELD_TYPES.has(f.type) && (f.options?.length || 0) < 2);
     if (emptyChoices.length > 0) {
       toast({
