@@ -3,11 +3,11 @@ import { format } from "date-fns";
 import { AuditLog } from "./auditLogger";
 import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
+import { supportAnyScript } from "./pdfText";
 
 /**
- * pdf-lib's standard fonts only cover WinAnsi (roughly Latin-1). Anything
- * outside it throws on encode, so swap those characters for "?" rather
- * than failing the whole download.
+ * Text from people, as a string. Letters the standard PDF fonts don't have
+ * are handled when the text is drawn (see supportAnyScript in pdfText.ts).
  */
 /**
  * Brand colours used in signed PDFs and the certificate of completion.
@@ -29,7 +29,7 @@ export function hexToRgb01(hex: string): [number, number, number] {
 const brand = (key: keyof typeof PDF_BRAND_HEX) => rgb(...hexToRgb01(PDF_BRAND_HEX[key]));
 
 function safe(text: unknown): string {
-  return String(text ?? "").replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
+  return String(text ?? "");
 }
 
 async function embedImage(pdfDoc: PDFDocument, dataUrl: string | undefined) {
@@ -62,6 +62,7 @@ export async function generateCertifiedPdf(
 
   // 1. Load the original PDF
   const pdfDoc = await PDFDocument.load(originalPdfBytes);
+  const finishText = supportAnyScript(pdfDoc);
   const pages = pdfDoc.getPages();
 
   // 2. Embed Standard Fonts
@@ -611,6 +612,10 @@ export async function generateCertifiedPdf(
   };
   drawAuditTableHeader();
 
+  // Signing page events name the person only in their details, which start "Name (email)".
+  const personIn = (details?: string) =>
+    signatories.find((s) => details?.startsWith(`${s.name} (${s.email})`))?.name || details?.match(/ by owner \((.+)\)/)?.[1];
+
   // When no audit log was stored, fall back to what the signer rows really
   // recorded (each signature with its IP and time). Never invent events.
   const activeAuditLogs = auditLogs.length > 0 ? auditLogs : signers
@@ -658,7 +663,7 @@ export async function generateCertifiedPdf(
     else if ((log as any).action) actionLabel = String((log as any).action).replace(/^./, (c) => c.toUpperCase());
 
     certPage.drawText(actionLabel, { x: 170, y: rowY - 14, size: 7.5, font: helveticaBold, color: textDark });
-    certPage.drawText(safe(log.name || log.email || "System"), { x: 330, y: rowY - 14, size: 7.5, font: helveticaFont, color: textDark });
+    certPage.drawText(safe(log.name || log.email || personIn((log as any).details) || "System"), { x: 330, y: rowY - 14, size: 7.5, font: helveticaFont, color: textDark });
 
     const ipGeo = `${log.ip_address || "N/A"} (${log.location || "N/A"})`;
     const truncatedIpGeo = ipGeo.length > 25 ? ipGeo.substring(0, 24) + "..." : ipGeo;
@@ -718,5 +723,6 @@ export async function generateCertifiedPdf(
     color: primaryColor,
   });
 
+  await finishText();
   return await pdfDoc.save();
 }
