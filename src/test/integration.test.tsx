@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { AuthForm } from "../components/auth/AuthForm";
 import TryTrial from "../pages/TryTrial";
 import TemplateSign from "../pages/TemplateSign";
+import { supabase } from "@/integrations/supabase/client";
 
 // Mocking ResizeObserver for Radix UI components in JSDOM
 // A class, not vi.fn(() => ({...})): Vitest 4+ mocks built from an arrow
@@ -209,6 +210,8 @@ describe("EZSignNow - Comprehensive Integration Tests", () => {
     it("renders welcome gate, verifies credentials, transitions to document canvas, opens signature pad, and completes execution successfully", async () => {
       // Enable fake timers for the entire test to ensure fast, synchronous execution
       vi.useFakeTimers();
+      // The IP and location lookups are blocked, as with an ad blocker
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("blocked")));
 
       const { container } = render(
         <MemoryRouter initialEntries={["/t/t-nda/sign"]}>
@@ -298,6 +301,16 @@ describe("EZSignNow - Comprehensive Integration Tests", () => {
       expect(screen.getByText(/Execution Certificate/i)).toBeInTheDocument();
       expect(screen.getByText(/Download Audit Receipt/i)).toBeInTheDocument();
       expect(screen.getByText(/Return Home/i)).toBeInTheDocument();
+
+      // Nothing made up is recorded or shown for the unknown IP address and location
+      const rows = vi.mocked(supabase.from("signatories" as any).insert).mock.calls.map(([row]) => row as any);
+      const withAddress = rows.filter((row) => row && "ip_address" in row);
+      expect(withAddress).toHaveLength(2); // the signer and the audit event
+      for (const row of withAddress) {
+        expect(row).toMatchObject({ ip_address: null, location: null });
+      }
+      expect(screen.getByText("Not recorded")).toBeInTheDocument();
+      vi.unstubAllGlobals();
     });
   });
 });
