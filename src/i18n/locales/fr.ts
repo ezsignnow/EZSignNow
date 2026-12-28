@@ -76,6 +76,22 @@ const fr: Dictionary = {
   "auth.googleSignUp": "S'inscrire avec Google",
   "auth.stepCreate": "Créer un compte",
   "auth.stepActivate": "Activer votre essai",
+  "auth.reset.title": "Réinitialisez votre mot de passe",
+  "auth.reset.subtitle": "Choisissez un nouveau mot de passe pour votre compte.",
+  "auth.reset.new": "Nouveau mot de passe",
+  "auth.reset.repeat": "Répétez le nouveau mot de passe",
+  "auth.reset.save": "Enregistrer le nouveau mot de passe",
+  "auth.reset.mismatch": "Les mots de passe ne correspondent pas.",
+  "auth.reset.done": "Mot de passe modifié",
+  "auth.reset.doneDetail": "Vous êtes connecté avec votre nouveau mot de passe.",
+  "auth.reset.expired": "Ce lien a expiré ou a déjà été utilisé",
+  "auth.reset.expiredDetail": "Retournez à la connexion et choisissez « Mot de passe oublié ? » pour en recevoir un nouveau.",
+  "auth.reset.back": "Retour à la connexion",
+  "auth.reset.needEmail": "Saisissez d'abord votre adresse e-mail",
+  "auth.reset.needEmailDetail": "Choisissez ensuite de nouveau « Mot de passe oublié ? » et nous vous enverrons un lien.",
+  "auth.reset.sent": "Consultez vos e-mails",
+  "auth.reset.sentDetail": "Si un compte existe pour cette adresse, nous lui avons envoyé un lien pour réinitialiser le mot de passe.",
+  "auth.reset.failed": "Une erreur s'est produite. Réessayez dans un instant.",
 };
 
 export default fr;

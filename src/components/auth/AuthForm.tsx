@@ -44,6 +44,8 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [resendingOtp, setResendingOtp] = useState(false);
 
+  const [sendingReset, setSendingReset] = useState(false);
+
   // reCAPTCHA States
   const [captchaChecked, setCaptchaChecked] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
@@ -166,6 +168,28 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
+  const handleForgotPassword = async () => {
+    const address = email.trim();
+    if (!address) {
+      toast({ title: t("auth.reset.needEmail"), description: t("auth.reset.needEmailDetail") });
+      document.getElementById("email")?.focus();
+      return;
+    }
+
+    setSendingReset(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(address, {
+      redirectTo: getAbsoluteUrl("/reset-password"),
+    });
+    setSendingReset(false);
+
+    if (error) {
+      toast({ title: t("auth.reset.failed"), description: error.message, variant: "destructive" });
+      return;
+    }
+    // Supabase answers the same whether or not the account exists, and so do we.
+    toast({ title: t("auth.reset.sent"), description: t("auth.reset.sentDetail") });
+  };
+
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (otpCode.length !== 6) return;
@@ -253,7 +277,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       <div className="w-full max-w-md">
         
         {/* Logo */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <Link to="/">
             <BrandLogo />
           </Link>
@@ -362,7 +386,14 @@ export function AuthForm({ mode }: AuthFormProps) {
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password" className="text-xs font-semibold text-slate-700">{t("auth.password")}</Label>
                     {mode === "login" && (
-                      <a href="#" className="text-xs text-blue-600 hover:underline">{t("auth.forgot")}</a>
+                      <button
+                        type="button"
+                        onClick={handleForgotPassword}
+                        disabled={sendingReset}
+                        className="text-xs text-blue-600 hover:underline disabled:opacity-50"
+                      >
+                        {t("auth.forgot")}
+                      </button>
                     )}
                   </div>
                   <Input
