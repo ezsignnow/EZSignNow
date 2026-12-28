@@ -2535,3 +2535,5 @@
 2535	signNow alternative, signNow competitor, cheap e-signature, signNow vs ezsignnow, free electronic signature templates
 2536	xMidYMid meet
 2537	Features
+2538	This document was already sent
+2539	Its signers and fields can't be changed any more. To change them, start a new document.
