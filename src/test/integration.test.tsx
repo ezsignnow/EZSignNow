@@ -7,11 +7,13 @@ import TryTrial from "../pages/TryTrial";
 import TemplateSign from "../pages/TemplateSign";
 
 // Mocking ResizeObserver for Radix UI components in JSDOM
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// A class, not vi.fn(() => ({...})): Vitest 4+ mocks built from an arrow
+// function can't be called with `new`, which is how Radix creates observers.
+global.ResizeObserver = class {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+};
 
 // Mocking react-router-dom's useNavigate
 const mockNavigate = vi.fn();
