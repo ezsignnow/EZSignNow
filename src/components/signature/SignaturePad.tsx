@@ -48,6 +48,28 @@ function fontString(font: SignatureFont, sizePx: number) {
   return `${"weight" in font ? font.weight + " " : ""}${sizePx}px ${font.family}`;
 }
 
+/**
+ * The canvas is stretched to the width of its dialog, but signature_pad
+ * assumes one screen pixel is one canvas pixel. Without this the ink lands
+ * away from the pointer, and part of a stretched pad can't be drawn on.
+ */
+function alignInkWithPointer(sigCanvas: SignatureCanvas) {
+  const canvas = sigCanvas.getCanvas();
+  const pad = sigCanvas.getSignaturePad() as unknown as {
+    _createPoint: (clientX: number, clientY: number, time?: number) => { x: number; y: number };
+  };
+  const createPoint = pad._createPoint;
+  pad._createPoint = (clientX, clientY, time) => {
+    const point = createPoint.call(pad, clientX, clientY, time);
+    const shown = canvas.getBoundingClientRect();
+    if (shown.width && shown.height) {
+      point.x *= canvas.width / shown.width;
+      point.y *= canvas.height / shown.height;
+    }
+    return point;
+  };
+}
+
 /** Renders the typed name onto a transparent canvas, scaled to fit, and returns a PNG data URL. */
 function renderTypedSignature(name: string, font: SignatureFont, width: number, height: number): string | null {
   const canvas = document.createElement("canvas");
@@ -87,6 +109,7 @@ export const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(
 
     useEffect(() => {
       ensureSignatureFontsLoaded();
+      if (sigCanvasRef.current) alignInkWithPointer(sigCanvasRef.current);
     }, []);
 
     // Start downloading the selected script font as soon as a name is typed, so
