@@ -549,15 +549,8 @@ export default function ViewDocument() {
       const allSigned = allSignersDone(freshSigs);
 
       if (allSigned) {
-        const { error: docUpdateError } = await supabase
-          .from("documents")
-          .update({ status: "completed" })
-          .eq("id", id);
-
-        if (docUpdateError) {
-          console.error("Document status update error:", docUpdateError);
-        }
-
+        // Logged first: once the document is completed, the database no longer
+        // accepts audit entries from a signing link.
         try {
           await fallbackService.createAuditLog(
             id!,
@@ -568,6 +561,15 @@ export default function ViewDocument() {
           );
         } catch (err) {
           console.error("Error logging document completion:", err);
+        }
+
+        const { error: docUpdateError } = await supabase
+          .from("documents")
+          .update({ status: "completed" })
+          .eq("id", id);
+
+        if (docUpdateError) {
+          console.error("Document status update error:", docUpdateError);
         }
 
         // Re-fetch document to confirm status change

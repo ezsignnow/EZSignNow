@@ -7,18 +7,20 @@ const state = vi.hoisted(() => ({
   user: null as null | { id: string; email: string },
   /** False once the sender has replaced or deleted the signer's row. */
   signerExists: true,
+  signerStatus: "pending",
+  documentStatus: "pending",
 }));
 const toast = vi.hoisted(() => vi.fn());
 const createAuditLog = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({})));
 
 vi.mock("@/integrations/supabase/client", () => {
-  const signer = { id: "s1", document_id: "doc-1", name: "Sam", email: "sam@example.com", order_num: 1, status: "pending", signature_data: null };
+  const signer = { id: "s1", document_id: "doc-1", name: "Sam", email: "sam@example.com", order_num: 1, signature_data: null };
   const from = (table: string) => {
     let isUpdate = false;
     let returnsRows = false;
     const rows = () => {
-      if (table === "documents") return [{ id: "doc-1", owner_id: "owner", title: "Lease", file_url: "", status: "pending" }];
-      if (table === "signatories") return isUpdate && !state.signerExists ? [] : [signer];
+      if (table === "documents") return [{ id: "doc-1", owner_id: "owner", title: "Lease", file_url: "", status: state.documentStatus, created_at: "2026-01-01T00:00:00Z" }];
+      if (table === "signatories") return isUpdate && !state.signerExists ? [] : [{ ...signer, status: state.signerStatus }];
       return [];
     };
     const q: Record<string, unknown> = {
@@ -26,8 +28,10 @@ vi.mock("@/integrations/supabase/client", () => {
         returnsRows = true;
         return q;
       },
-      update: () => {
+      update: (values: { status: string }) => {
         isUpdate = true;
+        if (table === "documents") state.documentStatus = values.status;
+        else if (state.signerExists) state.signerStatus = values.status;
         return q;
       },
       eq: () => q,
@@ -82,6 +86,8 @@ describe("what the signing page records", () => {
   beforeEach(() => {
     state.user = null;
     state.signerExists = true;
+    state.signerStatus = "pending";
+    state.documentStatus = "pending";
     toast.mockClear();
     createAuditLog.mockClear();
     global.fetch = vi.fn(async () => ({ ok: true, json: async () => ({ ip: "203.0.113.5" }) })) as unknown as typeof fetch;
@@ -91,6 +97,19 @@ describe("what the signing page records", () => {
     await sign();
     await waitFor(() => expect(loggedActions()).toContain("signed"));
     expect(toast).not.toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" }));
+  });
+
+  it("logs the completion while the database still accepts entries from a signing link", async () => {
+    // The audit log policies only take entries for pending documents.
+    const statusWhenLogged: Record<string, string> = {};
+    createAuditLog.mockImplementation(async (...args: unknown[]) => {
+      statusWhenLogged[String(args[1])] = state.documentStatus;
+      return {};
+    });
+    await sign();
+    await waitFor(() => expect(state.documentStatus).toBe("completed"));
+    await waitFor(() => expect(loggedActions()).toContain("completed"));
+    expect(statusWhenLogged.completed).toBe("pending");
   });
 
   it("reports an error, and logs nothing, when the signature wasn't saved", async () => {
