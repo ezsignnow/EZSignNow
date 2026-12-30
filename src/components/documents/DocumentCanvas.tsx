@@ -321,9 +321,9 @@ export function DocumentCanvas({
       onDrop={handleDrop}
     >
       {/* Document placeholder / PDF preview */}
-      <div className="flex justify-center p-6 min-h-full">
+      <div className="flex p-6 min-h-full">
         {loadingPdf ? (
-          <div className="flex flex-col items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500 self-center py-20">
+          <div className="flex flex-col items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500 self-center mx-auto py-20">
             <FontAwesomeIcon icon={faSpinner} className="h-8 w-8 animate-spin text-[#2a5cff]" />
             <p className="text-xs font-bold uppercase tracking-wider">Rendering PDF pages...</p>
           </div>
@@ -333,7 +333,11 @@ export function DocumentCanvas({
             // w-[600px] + gap-6 (24px) here must match CANVAS_PAGE_WIDTH /
             // CANVAS_PAGE_GAP in @/utils/pdfCanvasLayout.ts — pdfGenerator.ts
             // reverse-engineers each field's page from these exact values.
-            className="relative w-[600px] select-none flex flex-col gap-6"
+            // shrink-0: field positions are pixels on a 600px wide page, so on
+            // a narrow screen the page scrolls sideways instead of shrinking
+            // under its fields. mx-auto (not justify-center) keeps the left
+            // edge reachable when it does.
+            className="relative w-[600px] shrink-0 mx-auto select-none flex flex-col gap-6"
             style={{ height: `${canvasHeight}px` }}
           >
             {pageImages.map((src, index) => (
@@ -594,7 +598,7 @@ export function DocumentCanvas({
             })}
           </div>
         ) : (
-          <div className="w-[600px] h-[780px] bg-slate-50 dark:bg-slate-900/20 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center self-center py-20 px-8 text-center shadow-[inset_0_2px_4px_rgba(0,0,0,0.01)] transition-colors">
+          <div className="w-[600px] mx-auto h-[780px] bg-slate-50 dark:bg-slate-900/20 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center self-center py-20 px-8 text-center shadow-[inset_0_2px_4px_rgba(0,0,0,0.01)] transition-colors">
             <p className="text-slate-405 dark:text-slate-500 font-bold text-[13px] tracking-tight">
               Document Preview Area
             </p>
