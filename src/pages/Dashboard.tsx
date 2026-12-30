@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { getAbsoluteUrl } from "@/utils/url";
+import { displayStatus } from "@/lib/signing/workflow";
 import { logoDevUrl, BRAND_DOMAINS } from "@/utils/logoDev";
 import { BrandLogoImg } from "@/components/ui/brand-logo-img";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -249,14 +250,15 @@ export default function Dashboard() {
     try {
       const { data, error } = await supabase
         .from("documents")
-        .select("status")
+        .select("status, signatories(status)")
         .eq("owner_id", user.id);
 
       if (error) throw error;
 
       if (data) {
         const total = data.length;
-        const pending = data.filter((d) => d.status === "pending").length;
+        // A declined document keeps the status "pending", but nobody can sign it any more.
+        const pending = data.filter((d) => displayStatus(d.status, d.signatories) === "pending").length;
         const completed = data.filter((d) => d.status === "completed").length;
         setStats({ total, pending, completed });
       }
@@ -788,14 +790,13 @@ export default function Dashboard() {
                           try {
                             const { data } = await supabase
                               .from("documents")
-                              .select("id")
+                              .select("id, status, signatories(status)")
                               .eq("owner_id", user.id)
                               .eq("status", "pending")
-                              .order("created_at", { ascending: false })
-                              .limit(1)
-                              .maybeSingle();
-                            if (data) {
-                              navigate(`/document/${data.id}/view?kiosk=true`);
+                              .order("created_at", { ascending: false });
+                            const next = data?.find((d) => displayStatus(d.status, d.signatories) === "pending");
+                            if (next) {
+                              navigate(`/document/${next.id}/view?kiosk=true`);
                             } else {
                               toast({ title: "No pending envelopes", description: "All envelopes are completed or in draft status." });
                             }
