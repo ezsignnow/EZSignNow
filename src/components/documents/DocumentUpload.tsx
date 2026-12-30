@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faXmark, faFileLines, faChevronDown, faCheck, faUpload, faWandMagicSparkles, faEnvelope, faFileExcel } from "@fortawesome/free-solid-svg-icons";
+import { FREE_DOCUMENTS_PER_MONTH, monthStart } from "@/lib/usage";
 import { logDocumentEvent } from "@/utils/auditLogger";
 import { logoDevUrl, BRAND_DOMAINS } from "@/utils/logoDev";
 import { BrandLogoImg } from "@/components/ui/brand-logo-img";
@@ -46,7 +47,8 @@ export function DocumentUpload() {
         const { count, error } = await supabase
           .from("documents")
           .select("*", { count: "exact", head: true })
-          .eq("owner_id", user.id);
+          .eq("owner_id", user.id)
+          .gte("created_at", monthStart());
 
         if (error) throw error;
         setDocCount(count || 0);
@@ -59,7 +61,7 @@ export function DocumentUpload() {
     fetchDocCount();
   }, [user]);
 
-  const isLimitExceeded = !isPremium && docCount >= 3;
+  const isLimitExceeded = !isPremium && docCount >= FREE_DOCUMENTS_PER_MONTH;
 
   // Handler for local file drag
   const handleDrag = useCallback((e: React.DragEvent) => {
