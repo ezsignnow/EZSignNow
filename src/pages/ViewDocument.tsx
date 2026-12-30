@@ -200,6 +200,8 @@ export default function ViewDocument() {
     if (field && scrollContainer) {
       scrollContainer.scrollTo({
         top: Math.max(0, Number(field.y_position) - 150),
+        // On narrow screens the page is wider than its container.
+        left: Math.max(0, Number(field.x_position) - 24),
         behavior: "smooth",
       });
     }
