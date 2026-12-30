@@ -45,7 +45,7 @@ const setUp = (names: string[]) => {
   }));
 };
 
-async function removeFirstSignerAndSend() {
+function renderPage() {
   render(
     <MemoryRouter initialEntries={["/document/doc-1/prepare"]}>
       <TooltipProvider>
@@ -55,10 +55,18 @@ async function removeFirstSignerAndSend() {
       </TooltipProvider>
     </MemoryRouter>,
   );
-  fireEvent.click((await screen.findAllByRole("button", { name: /remove/i }))[0]);
+}
+
+function send() {
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
+}
+
+async function removeFirstSignerAndSend() {
+  renderPage();
+  fireEvent.click((await screen.findAllByRole("button", { name: /remove/i }))[0]);
+  send();
 }
 
 describe("fields of a removed signer", () => {
@@ -75,6 +83,16 @@ describe("fields of a removed signer", () => {
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Some fields have no signer" })));
     expect(db.updates).toEqual([]);
     expect(screen.getByText("canvas")).toBeInTheDocument();
+  });
+
+  it("still have no signer after the draft is saved and opened again", async () => {
+    setUp(["Ann", "Ben"]);
+    db.fields.push({ ...db.fields[0], id: "f-orphan", signatory_id: null });
+    renderPage();
+    await screen.findAllByRole("button", { name: /remove/i });
+    send();
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Some fields have no signer" })));
+    expect(db.updates).toEqual([]);
   });
 
   it("go to the only signer left", async () => {

@@ -266,8 +266,12 @@ export default function PrepareDocument() {
               ? loadedSignatories.findIndex((s) => s.id === f.signatory_id)
               : -1;
 
-            if (signatoryIndex === -1) {
-              signatoryIndex = 0;
+            // A field saved without a signer belongs to the only signer there
+            // is. With several, leave it open so sending asks who fills it in,
+            // instead of quietly giving it to the first one.
+            const signers = loadedSignatories.filter((s) => s.role !== "cc");
+            if (signatoryIndex === -1 && f.field_type !== "label" && signers.length === 1) {
+              signatoryIndex = loadedSignatories.indexOf(signers[0]);
             }
 
             return {
