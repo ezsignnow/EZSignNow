@@ -46,6 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { FREE_DOCUMENTS_PER_MONTH, monthStart } from "@/lib/usage";
 import { apiUrl, apiJsonHeaders } from "@/lib/api";
 
 const ALREADY_SENT_TITLE = "This document was already sent";
@@ -118,7 +119,8 @@ export default function PrepareDocument() {
       const { data, error } = await supabase
         .from("documents")
         .select("status")
-        .eq("owner_id", user.id);
+        .eq("owner_id", user.id)
+        .gte("created_at", monthStart());
 
       if (error) throw error;
 
@@ -712,7 +714,7 @@ export default function PrepareDocument() {
           ) : (
             <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold select-none">
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full text-[11px] font-bold">
-                {statsLoading ? "..." : stats.total} of 3
+                {statsLoading ? "..." : stats.total} of {FREE_DOCUMENTS_PER_MONTH}
               </span>
               <span>signature requests this month</span>
             </div>
