@@ -550,12 +550,26 @@ export default function PdfEditor() {
 
     let id: string;
     if (docRow && docRow.status === "draft") {
-      const { error } = await supabase
+      // Only while it is still a draft: another tab may have sent it since it
+      // was opened here, and signers must keep the PDF they were sent.
+      const { data: saved, error } = await supabase
         .from("documents")
         .update({ title, file_url: urlData.publicUrl, file_name: fileName, file_size: bytes.length, updated_at: new Date().toISOString() })
-        .eq("id", docRow.id);
-      if (error) throw error;
+        .eq("id", docRow.id)
+        .eq("status", "draft")
+        .select("id");
+      if (error || !saved?.length) {
+        await supabase.storage.from("documents").remove([path]);
+        throw error || new Error("This document was already sent");
+      }
       id = docRow.id;
+
+      // Nothing points at the previous PDF any more, so don't leave it in storage.
+      const oldPath = decodeURIComponent(docRow.file_url.split("/documents/")[1] ?? "");
+      if (oldPath.startsWith(`${user.id}/`) && oldPath !== path) {
+        const { error: removeErr } = await supabase.storage.from("documents").remove([oldPath]);
+        if (removeErr) console.error("Couldn't delete the previous PDF:", removeErr);
+      }
     } else {
       const newTitle = docRow ? `${title} (edited)` : title;
       const { data, error } = await supabase
@@ -791,7 +805,7 @@ export default function PdfEditor() {
       </div>
 
       {/* Apply changes */}
-      <div className="pointer-events-none fixed bottom-4 left-64 right-0 z-40 flex justify-center">
+      <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-40 md:left-64 flex justify-center">
         <div className="pointer-events-auto rounded-xl bg-amber-100/90 p-2 shadow-lg">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
