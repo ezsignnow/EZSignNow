@@ -2349,3 +2349,4 @@
 2539	Ya no se pueden cambiar sus firmantes ni sus campos. Para cambiarlos, crea un documento nuevo.
 2540	Algunos campos no tienen firmante
 2541	Haz doble clic en cada campo sin nombre para elegir quién lo rellena, o elimínalo.
+2542	Escribe una dirección de correo completa, como john@example.com.

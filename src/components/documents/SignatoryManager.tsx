@@ -57,6 +57,11 @@ export const signatoryColors = [
 const inputClass =
   "rounded-xl border border-slate-200 dark:border-slate-800 focus-visible:ring-1 focus-visible:ring-[#2a5cff] focus-visible:border-[#2a5cff] focus-visible:ring-offset-0 placeholder:text-slate-300 dark:placeholder:text-slate-700 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 h-9.5 text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.01)]";
 
+/** Catches typos such as a missing @ or ending. */
+export function isEmailAddress(value: string): boolean {
+  return /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]+$/.test(value.trim());
+}
+
 /** Renumbers steps 1..n in list order (used when ordering is switched on or rows move). */
 export function renumberSteps(list: Signatory[]): Signatory[] {
   let step = 0;
@@ -81,10 +86,11 @@ export function SignatoryManager({
 
   const signerCount = signatories.filter((s) => s.role !== "cc").length;
   const atSignerLimit = role === "signer" && signerCount >= MAX_SIGNERS;
+  const emailValid = isEmailAddress(email);
   const emailTaken = signatories.some((s) => s.email.toLowerCase() === email.trim().toLowerCase());
 
   const handleAdd = () => {
-    if (!name.trim() || !email.trim() || atSignerLimit || emailTaken) return;
+    if (!name.trim() || !emailValid || atSignerLimit || emailTaken) return;
 
     const lastStep = Math.max(0, ...signatories.filter((s) => s.role !== "cc").map((s) => s.order_num));
     onAdd({
@@ -296,6 +302,9 @@ export function SignatoryManager({
             {emailTaken && email.trim() && (
               <p className="text-[10px] font-semibold text-rose-500">This person is already on the list.</p>
             )}
+            {name.trim() && email.trim() && !emailValid && (
+              <p className="text-[10px] font-semibold text-slate-500">Enter a full email address, like john@example.com.</p>
+            )}
           </div>
           {role === "signer" && (
             <>
@@ -318,7 +327,7 @@ export function SignatoryManager({
           )}
           <Button
             onClick={handleAdd}
-            disabled={!name.trim() || !email.trim() || atSignerLimit || emailTaken}
+            disabled={!name.trim() || !emailValid || atSignerLimit || emailTaken}
             className="w-full rounded-full bg-[#2a5cff] hover:bg-[#0033cc] disabled:hover:bg-[#2a5cff] text-white font-bold h-9.5 text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#2a5cff]/20 mt-1"
           >
             <FontAwesomeIcon icon={faUserPlus} className="h-3.5 w-3.5" />
