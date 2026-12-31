@@ -1,9 +1,41 @@
-import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, PDFFont, degrees, rgb, StandardFonts } from "pdf-lib";
 import { format } from "date-fns";
 import { AuditLog } from "./auditLogger";
 import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
 import { supportAnyScript } from "./pdfText";
+
+/**
+ * Splits text into at most maxLines lines of the given width, or returns null
+ * when it doesn't fit. With cut, the last line ends in "..." instead.
+ */
+function splitToWidth(font: PDFFont, text: string, size: number, width: number, maxLines: number, cut = false): string[] | null {
+  const fits = (s: string) => {
+    try {
+      return font.widthOfTextAtSize(s, size) <= width;
+    } catch {
+      return s.length * size * 0.7 <= width; // a script this font can't measure
+    }
+  };
+  const lines: string[] = [];
+  let rest = Array.from(text.replace(/\s+/g, " ").trim());
+  while (rest.length > 0) {
+    let n = rest.length;
+    while (n > 1 && !fits(rest.slice(0, n).join(""))) n--;
+    if (n < rest.length) {
+      if (lines.length === maxLines - 1) {
+        if (!cut) return null;
+        while (n > 1 && !fits(`${rest.slice(0, n).join("")}...`)) n--;
+        return [...lines, `${rest.slice(0, n).join("")}...`];
+      }
+      const space = rest.lastIndexOf(" ", n);
+      if (space > 0) n = space;
+    }
+    lines.push(rest.slice(0, n).join("").trim());
+    rest = Array.from(rest.slice(n).join("").trim());
+  }
+  return lines.length > 0 ? lines : [""];
+}
 
 /**
  * Text from people, as a string. Letters the standard PDF fonts don't have
@@ -118,11 +150,13 @@ export async function generateCertifiedPdf(
       }
 
       if (sigImage) {
+        // Fit inside the field without stretching, as the signing page shows it.
+        const fit = Math.min(width / sigImage.width, height / sigImage.height);
         page.drawImage(sigImage, {
-          ...at(0, 0),
+          ...at((width - sigImage.width * fit) / 2, (height - sigImage.height * fit) / 2),
           rotate,
-          width,
-          height,
+          width: sigImage.width * fit,
+          height: sigImage.height * fit,
         });
       }
 
@@ -360,7 +394,15 @@ export async function generateCertifiedPdf(
     });
   };
 
-  drawMetaText("DOCUMENT TITLE", safe(document.title || "Contract Document"), 55, currY - 25);
+  // A long title goes on two smaller lines, so it doesn't run into the dates.
+  const title = safe(document.title || "Contract Document");
+  const titleLines = splitToWidth(helveticaFont, title, 9, 250, 1) ?? splitToWidth(helveticaFont, title, 7, 250, 2, true)!;
+  drawMetaText("DOCUMENT TITLE", titleLines.length > 1 ? "" : titleLines[0], 55, currY - 25);
+  if (titleLines.length > 1) {
+    titleLines.forEach((text, i) =>
+      certPage.drawText(text, { x: 55, y: currY - 34 - i * 8, size: 7, font: helveticaFont, color: textDark })
+    );
+  }
   drawMetaText("DOCUMENT ID", document.id || "N/A", 55, currY - 55);
 
   const creationDate = document.created_at ? format(new Date(document.created_at), "PPP p") : "N/A";
