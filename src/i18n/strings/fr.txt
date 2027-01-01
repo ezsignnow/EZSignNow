@@ -2344,6 +2344,8 @@
 2528	En attente
 2529	Portail de modèles
 2530	Trois étapes, d'un PDF sur votre ordinateur à un accord signé dont chacun a une copie.
+2543	Ce PDF nécessite un mot de passe pour s'ouvrir
+2544	Les signataires ne pourraient pas l'ouvrir. Supprimez le mot de passe avec l'outil « Déverrouiller un PDF », puis importez-le à nouveau.
 2537	Fonctionnalités
 2538	Ce document a déjà été envoyé
 2539	Ses signataires et ses champs ne peuvent plus être modifiés. Pour les modifier, créez un nouveau document.

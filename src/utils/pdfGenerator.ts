@@ -4,6 +4,7 @@ import { AuditLog } from "./auditLogger";
 import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
 import { supportAnyScript } from "./pdfText";
+import { openPdf } from "./openPdf";
 
 /**
  * Text from people, as a string. Letters the standard PDF fonts don't have
@@ -61,7 +62,7 @@ export async function generateCertifiedPdf(
     signatories.find((s) => s.id === field.signatory_id) || (signers.length === 1 ? signers[0] : null);
 
   // 1. Load the original PDF
-  const pdfDoc = await PDFDocument.load(originalPdfBytes);
+  const pdfDoc = await openPdf(originalPdfBytes);
   const finishText = supportAnyScript(pdfDoc);
   const pages = pdfDoc.getPages();
 

@@ -18,6 +18,7 @@ import {
   degrees,
   rgb,
 } from "pdf-lib";
+import { openPdf } from "@/utils/openPdf";
 import type { EditorObject, EditorState, FontFamily, TextObject, EditorPage } from "./types";
 import { BASELINE_RATIO, LINE_HEIGHT } from "./types";
 import { base64ToBytes, hexToRgb01, toPngDataUrl } from "./geometry";
@@ -91,7 +92,7 @@ export interface ExportResult {
  */
 export async function exportPdf(sourceBytes: Uint8Array | null, state: EditorState): Promise<ExportResult> {
   const doc = sourceBytes
-    ? await PDFDocument.load(sourceBytes, { ignoreEncryption: true, updateMetadata: false })
+    ? await openPdf(sourceBytes, { updateMetadata: false })
     : await PDFDocument.create();
   let replacedCharacters = false;
 
