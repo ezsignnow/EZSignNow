@@ -1,5 +1,6 @@
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import { format } from "date-fns";
+import { fitText } from "./fitText";
 import { AuditLog } from "./auditLogger";
 import { CANVAS_PAGE_STRIDE, placeField } from "./pdfCanvasLayout";
 import { decodeSignerData, normalizeFieldRow, signatureImage, signersOnly } from "@/lib/signing/workflow";
@@ -191,10 +192,14 @@ export async function generateCertifiedPdf(
       }
       if (!valStr) continue;
 
-      page.drawText(safe(valStr), {
-        ...at(6 * scale, (htmlH / 2 - 4) * scale),
+      const { lines, size, lineHeight } = fitText(helveticaFont, safe(valStr), width - 8 * scale, height, 10 * scale);
+      // Centred on the field, unless there are more lines than it can hold.
+      const firstLine = Math.min(height / 2 + ((lines.length - 1) * lineHeight) / 2, Math.max(height - size * 0.6, height / 2)) - size * 0.4;
+      page.drawText(lines.join("\n"), {
+        ...at(6 * scale, firstLine),
         rotate,
-        size: 10 * scale,
+        size,
+        lineHeight,
         font: helveticaFont,
         color: rgb(0.1, 0.1, 0.1),
       });
