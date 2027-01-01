@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faXmark, faFileLines, faChevronDown, faCheck, faUpload, faWandMagicSparkles, faEnvelope, faFileExcel } from "@fortawesome/free-solid-svg-icons";
 import { logDocumentEvent } from "@/utils/auditLogger";
+import { needsPassword } from "@/utils/openPdf";
 import { logoDevUrl, BRAND_DOMAINS } from "@/utils/logoDev";
 import { BrandLogoImg } from "@/components/ui/brand-logo-img";
 
@@ -519,6 +520,15 @@ export function DocumentUpload() {
     setUploading(true);
 
     try {
+      if (await needsPassword(new Uint8Array(await file.arrayBuffer()))) {
+        toast({
+          title: "This PDF needs a password to open",
+          description: "Signers couldn't open it. Remove the password with the Unlock PDF tool, then upload it again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const fileExt = file.name.split(".").pop() || "pdf";
       const fileName = `${user.id}/${Date.now()}.${fileExt}`;
 
