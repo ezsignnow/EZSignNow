@@ -537,7 +537,27 @@ export interface SheetData {
   numeric: boolean[][];
 }
 
-const BUILTIN_DATE_FMTS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+/** Excel's built-in date and time formats, which a workbook refers to by number only. */
+const BUILTIN_DATE_FMTS: Record<number, string> = {
+  14: "m/d/yyyy", 15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy", 18: "h:mm AM/PM", 19: "h:mm:ss AM/PM",
+  20: "h:mm", 21: "h:mm:ss", 22: "m/d/yyyy h:mm", 45: "mm:ss", 46: "[h]:mm:ss", 47: "mm:ss.0",
+};
+/** Days between the 1900 and 1904 date systems (older Mac workbooks count from 1904). */
+const DATE_1904_OFFSET = 1462;
+
+/** A time of day, or a length of time for formats like [h]:mm that count past 24 hours. */
+function excelTime(serial: number, fmt: string): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  const elapsed = /\[(h+|m+|s+)\]/i.test(fmt);
+  const total = Math.round(Math.abs(elapsed ? serial : serial - Math.floor(serial)) * 86400);
+  const s = total % 60;
+  const min = Math.floor(total / 60) % 60;
+  const h = Math.floor(total / 3600);
+  const secs = /s/i.test(fmt) ? `:${p(s)}` : "";
+  if (elapsed) return `${serial < 0 ? "-" : ""}${h}:${p(min)}${secs}`;
+  if (/am\/pm|a\/p/i.test(fmt)) return `${h % 12 || 12}:${p(min)}${secs} ${h % 24 < 12 ? "AM" : "PM"}`;
+  return `${p(h % 24)}:${p(min)}${secs}`;
+}
 
 function excelDate(serial: number): string {
   const ms = Math.round((serial - 25569) * 86400 * 1000);
@@ -548,10 +568,17 @@ function excelDate(serial: number): string {
   return date + time;
 }
 
-export function formatNumber(v: number, fmt: string | undefined, id: number): string {
+export function formatNumber(v: number, fmt: string | undefined, id: number, date1904 = false): string {
   const clean = (fmt ?? "").replace(/"[^"]*"|\[[^\]]*\]|\\./g, "");
   const isGeneral = !clean || /^(general|standard)$/i.test(clean);
-  if (BUILTIN_DATE_FMTS.has(id) || (!isGeneral && /[dmyh]/i.test(clean) && !/[0#]/.test(clean))) return excelDate(v);
+  const elapsed = /\[(h+|m+|s+)\]/i.test(fmt ?? "");
+  const dateFmt = BUILTIN_DATE_FMTS[id] ?? (elapsed || (!isGeneral && /[dmyhs]/i.test(clean) && !/[0#]/.test(clean)) ? fmt : undefined);
+  if (dateFmt) {
+    const parts = dateFmt.replace(/"[^"]*"|\[\$[^\]]*\]|\\./g, "");
+    // "m" means minutes next to hours or seconds, so only d, y and mmm mark a calendar date there.
+    const timeOnly = /[hs]/i.test(parts) && !/[dy]|mmm/i.test(parts);
+    return elapsed || timeOnly ? excelTime(v, parts) : excelDate(date1904 ? v + DATE_1904_OFFSET : v);
+  }
   if (id === 9) return `${Math.round(v * 100)}%`;
   if (id === 10) return `${(v * 100).toFixed(2)}%`;
   if (!isGeneral) {
@@ -577,11 +604,18 @@ function colIndex(ref: string): number {
   return n - 1;
 }
 
-/** Reads every worksheet of an .xlsx into plain rows of display text. */
-export function readWorkbook(zip: Zip): SheetData[] {
+const isOn = (v: string | undefined | null) => v === "1" || v === "true";
+
+/**
+ * Reads the worksheets of an .xlsx into plain rows of display text. Hidden
+ * sheets, rows and columns are left out, as they are when Excel prints;
+ * `onHidden` is called when there were any.
+ */
+export function readWorkbook(zip: Zip, onHidden?: () => void): SheetData[] {
   const wb = parseXml(zip, "xl/workbook.xml");
   if (!wb) throw new ToolError("This isn't a valid Excel workbook.");
   const rels = readRels(zip, "xl/workbook.xml");
+  const date1904 = isOn(attr(all(wb, "workbookPr")[0], "date1904"));
   const shared: string[] = [];
   const sst = parseXml(zip, "xl/sharedStrings.xml");
   if (sst) for (const si of all(sst, "si")) shared.push(all(si, "t").map((t) => t.textContent ?? "").join(""));
@@ -600,6 +634,10 @@ export function readWorkbook(zip: Zip): SheetData[] {
 
   const sheets: SheetData[] = [];
   for (const s of all(wb, "sheet")) {
+    if (/^(hidden|veryHidden)$/.test(attr(s, "state") ?? "")) {
+      onHidden?.();
+      continue;
+    }
     const rid = Array.from(s.attributes).find((a) => a.localName === "id" && a.prefix === "r")?.value ?? "";
     const target = rels.get(rid)?.target;
     const sheetDoc = target ? parseXml(zip, target) : null;
@@ -607,8 +645,10 @@ export function readWorkbook(zip: Zip): SheetData[] {
     const rows: string[][] = [];
     const bold: boolean[][] = [];
     const numeric: boolean[][] = [];
+    const hiddenRows = new Set<number>();
     for (const row of all(sheetDoc, "row")) {
       const r = numAttr(row, "r", rows.length + 1) - 1;
+      if (isOn(attr(row, "hidden"))) hiddenRows.add(r);
       for (const c of kids(row, "c")) {
         const col = colIndex(c.getAttribute("r") ?? "A");
         const t = c.getAttribute("t");
@@ -622,7 +662,7 @@ export function readWorkbook(zip: Zip): SheetData[] {
         else if (t === "str" || t === "e") text = v;
         else if (v !== "") {
           const n = parseFloat(v);
-          text = Number.isFinite(n) ? formatNumber(n, xf ? fmtById.get(xf.numFmtId) : undefined, xf?.numFmtId ?? 0) : v;
+          text = Number.isFinite(n) ? formatNumber(n, xf ? fmtById.get(xf.numFmtId) : undefined, xf?.numFmtId ?? 0, date1904) : v;
           isNum = Number.isFinite(n);
         }
         if (text === "" && !xf) continue;
@@ -632,13 +672,25 @@ export function readWorkbook(zip: Zip): SheetData[] {
       }
     }
     const widths: number[] = [];
+    const hiddenCols: [number, number][] = [];
     for (const c of all(sheetDoc, "col")) {
       const min = numAttr(c, "min", 1) - 1;
+      if (isOn(attr(c, "hidden"))) hiddenCols.push([min, numAttr(c, "max", 1) - 1]);
       const max = Math.min(numAttr(c, "max", 1) - 1, min + 200);
       for (let i = min; i <= max; i++) widths[i] = numAttr(c, "width", 8.43);
     }
-    const dense = Array.from({ length: rows.length }, (_, i) => rows[i] ?? []);
-    sheets.push({ name: s.getAttribute("name") ?? `Sheet${sheets.length + 1}`, rows: dense, colWidths: widths, bold, numeric });
+    const colShown = (i: number) => !hiddenCols.some(([a, b]) => i >= a && i <= b);
+    const shownRows = Array.from({ length: rows.length }, (_, i) => i).filter((i) => !hiddenRows.has(i));
+    if (shownRows.length < rows.length || rows.some((r) => r.some((text, i) => text && !colShown(i)))) onHidden?.();
+    // Array.from keeps gaps in step: filter() alone would drop a sparse array's empty slots.
+    const visibleCols = <T,>(cells: T[] | undefined): T[] => Array.from(cells ?? []).filter((_, i) => colShown(i));
+    sheets.push({
+      name: s.getAttribute("name") ?? `Sheet${sheets.length + 1}`,
+      rows: shownRows.map((i) => visibleCols(rows[i])),
+      colWidths: visibleCols(widths),
+      bold: shownRows.map((i) => visibleCols(bold[i])),
+      numeric: shownRows.map((i) => visibleCols(numeric[i])),
+    });
   }
   return sheets;
 }
@@ -647,7 +699,8 @@ export async function xlsxToPdf(files: InputFile[], o: Options, ctx: ToolContext
   const outs: OutputFile[] = [];
   for (const f of files) {
     ctx.progress(`Reading ${f.name}`);
-    const sheets = readWorkbook(readZip(f, "Excel")).filter((s) => s.rows.some((r) => r.some((c) => c !== undefined && c !== "")));
+    let hidden = false;
+    const sheets = readWorkbook(readZip(f, "Excel"), () => (hidden = true)).filter((s) => s.rows.some((r) => r.some((c) => c !== undefined && c !== "")));
     if (!sheets.length) throw new ToolError(`${f.name} has no data to convert.`);
 
     const doc = await PDFDocument.create();
@@ -748,6 +801,7 @@ export async function xlsxToPdf(files: InputFile[], o: Options, ctx: ToolContext
     }
     if (replaced) ctx.note?.(`${replaced} character(s) outside the Latin alphabet were shown as “?”.`);
     if (truncated) ctx.note?.(`${truncated} cell(s) were too wide for their column and are shown cut off with “…”. Choose “Fit all columns on the page” off, or a larger page, to give columns more room.`);
+    if (hidden) ctx.note?.("Hidden sheets, rows and columns were left out. To include them, unhide them in Excel first.");
     ctx.note?.("Charts, images and merged-cell formatting aren't reproduced.");
     outs.push(pdfOut(baseName(f.name), await doc.save({ useObjectStreams: true })));
   }
