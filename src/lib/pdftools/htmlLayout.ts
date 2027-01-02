@@ -113,7 +113,23 @@ class Layout {
       s.underline = true;
     }
     if (tag === "SUP" || tag === "SUB") s.size = (style.size ?? this.o.fontSize) * 0.75;
-    node.childNodes.forEach((c) => this.runs(c, s, out));
+    // Paragraphs and list items inside a table cell each start on their own line.
+    let afterBlock = false;
+    let item = tag === "OL" ? parseInt(node.getAttribute("start") ?? "1", 10) || 1 : 0;
+    for (const c of node.childNodes) {
+      if (!c.textContent?.trim()) {
+        this.runs(c, s, out);
+        continue;
+      }
+      const block = c instanceof HTMLElement && (BLOCK_TAGS.has(c.tagName) || c.tagName === "TR");
+      if (block || afterBlock) {
+        const last = out.filter((r) => r.text === "\n" || r.text.trim()).pop();
+        if (last && last.text !== "\n") out.push({ ...s, text: "\n" });
+      }
+      if (c instanceof HTMLElement && c.tagName === "LI") out.push({ ...s, text: tag === "OL" ? `${item++}. ` : "• " });
+      this.runs(c, s, out);
+      afterBlock = block;
+    }
   }
 
   /** Lays out runs as wrapped lines within [x, x+width]. Returns the height used (no drawing when dry). */
