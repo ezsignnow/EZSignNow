@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
 import { PDFDocument, PDFName, PDFDict } from "pdf-lib";
-import { unzipSync } from "fflate";
+import { strToU8, unzipSync, zipSync } from "fflate";
 import { formatNumber, pptxToPdf, readWorkbook, xlsxToPdf } from "@/lib/pdftools/tools/officeToPdf";
 import { ToolError } from "@/lib/pdftools/core";
 import { asFile, ctx, installDomParser, textOf, usePdfjsWorker } from "./helpers";
@@ -78,6 +78,56 @@ describe("Excel number formatting", () => {
     expect(formatNumber(42, "General", 0)).toBe("42");
     expect(formatNumber(0.1 + 0.2, undefined, 0)).toBe("0.3");
     expect(formatNumber(3.14159, "0.00", 2)).toBe("3.14");
+  });
+});
+
+describe("Excel times", () => {
+  it("shows a time of day as a time, not as a date in 1899", () => {
+    expect(formatNumber(0.5, undefined, 20)).toBe("12:00");
+    expect(formatNumber(9.5 / 24, "h:mm", 164)).toBe("09:30");
+    expect(formatNumber(13.25 / 24, "[$-409]h:mm AM/PM;@", 165)).toBe("1:15 PM");
+    expect(formatNumber(0, "h:mm AM/PM", 165)).toBe("12:00 AM");
+    expect(formatNumber(0.5, undefined, 21)).toBe("12:00:00");
+  });
+  it("counts hours past a day for durations", () => {
+    expect(formatNumber(26.25 / 24, "[h]:mm", 166)).toBe("26:15");
+    expect(formatNumber(26.25 / 24, undefined, 46)).toBe("26:15:00");
+  });
+  it("keeps dates, and dates with a time, as they were", () => {
+    const serial = Date.UTC(2023, 2, 15) / 86400000 + 25569;
+    expect(formatNumber(serial, "mmm yyyy", 164)).toBe("2023-03-15");
+    expect(formatNumber(serial, "mm/dd", 164)).toBe("2023-03-15");
+    expect(formatNumber(serial + 0.5, "d/m/yyyy h:mm", 164)).toBe("2023-03-15 12:00");
+    expect(formatNumber(serial - 1462, "yyyy-mm-dd", 164, true)).toBe("2023-03-15");
+  });
+});
+
+/** A workbook with a hidden sheet, a hidden row (3) and a hidden column (B). */
+function hiddenXlsx() {
+  const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const cell = (ref: string, text: string) => `<c r="${ref}" t="inlineStr"><is><t>${text}</t></is></c>`;
+  return zipSync({
+    "xl/workbook.xml": strToU8(`<workbook ${ns}><sheets><sheet name="Public" sheetId="1" r:id="rId1"/><sheet name="Salaries" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>`),
+    "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="x/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="x/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'),
+    "xl/worksheets/sheet1.xml": strToU8(`<worksheet ${ns}><cols><col min="1" max="1" width="20"/><col min="2" max="2" width="0" hidden="1"/><col min="3" max="3" width="30"/></cols><sheetData><row r="1">${cell("A1", "Name")}${cell("B1", "SecretCol")}${cell("C1", "City")}</row><row r="2">${cell("C2", "Chennai")}</row><row r="3" hidden="1">${cell("A3", "SecretRow")}</row><row r="4">${cell("A4", "Ann")}</row></sheetData></worksheet>`),
+    "xl/worksheets/sheet2.xml": strToU8(`<worksheet ${ns}><sheetData><row r="1">${cell("A1", "SecretSheet")}</row></sheetData></worksheet>`),
+  });
+}
+
+describe("hidden parts of a workbook", () => {
+  it("leaves out hidden sheets, rows and columns and keeps the rest lined up", () => {
+    const sheets = readWorkbook(unzipSync(hiddenXlsx()));
+    expect(sheets.map((s) => s.name)).toEqual(["Public"]);
+    expect(sheets[0].rows.map((r) => r.map((c) => c ?? ""))).toEqual([["Name", "City"], ["", "Chennai"], ["Ann"]]);
+    expect(sheets[0].colWidths).toEqual([20, 30]);
+  });
+  it("doesn't put them in the PDF, and says so", async () => {
+    const notes: string[] = [];
+    const [out] = await xlsxToPdf([asFile("book.xlsx", hiddenXlsx())], {}, { ...ctx, note: (n: string) => notes.push(n) });
+    const text = (await textOf(out.bytes)).join(" ");
+    expect(text).toContain("Chennai");
+    expect(text).not.toContain("Secret");
+    expect(notes.join(" ")).toContain("Hidden sheets, rows and columns were left out");
   });
 });
 
