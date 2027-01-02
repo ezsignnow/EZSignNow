@@ -173,6 +173,16 @@ describe("AI endpoint: handler", () => {
     expect(JSON.parse(String(call[1].body)).system).toMatch(/summarize/i);
     expect((call[1].headers as Record<string, string>)["x-api-key"]).toBe("sk-test");
   });
+  it("reports an answer that was cut off instead of passing it on as complete", async () => {
+    const cut = (text: string) => ({ ok: true, status: 200, json: async () => ({ stop_reason: "max_tokens", content: [{ type: "text", text }] }) });
+    const s = await handleAiPdf(summarize, "Bearer t", env, fakeFetch(cut("The supplier must")));
+    expect(s.status).toBe(502);
+    expect(s.json).toMatchObject({ code: "cut_off" });
+    expect(s.json.error).toMatch(/shorter length/);
+    // "bad_shape" makes the client retry in smaller pieces.
+    const t = await handleAiPdf({ task: "translate", items: ["a"], target: "Tamil" }, "Bearer t", env, fakeFetch(cut('["x"] and')));
+    expect(t.json.code).toBe("bad_shape");
+  });
   it("translates and returns the list", async () => {
     const r = await handleAiPdf({ task: "translate", items: ["Hello", "World"], target: "Spanish" }, "Bearer t", env, fakeFetch(claude('["Hola","Mundo"]')));
     expect(r.json.result).toEqual(["Hola", "Mundo"]);

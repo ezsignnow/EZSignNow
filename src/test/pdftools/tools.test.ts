@@ -282,6 +282,16 @@ describe("Translate PDF", () => {
     expect(new TextDecoder().decode(unzipSync(outs[0].bytes)["word/document.xml"])).toContain("नमस्ते");
   });
 
+  it("says when a paragraph had to be left in the original language", async () => {
+    state.handler = (b) => {
+      const items = b.items as string[];
+      if (items.some((s) => s.startsWith("Second"))) throw new AiError("bad", "bad_shape");
+      return items.map((s) => `T:${s}`);
+    };
+    await translatePdf([asFile("r.pdf", await src())], { target: "German" }, ctx);
+    expect(ctx.notes.join(" ")).toMatch(/1 paragraph in r\.pdf couldn't be translated/);
+  });
+
   it("splits a batch in half when the answer comes back misaligned, and keeps untranslatable items as they were", async () => {
     let first = true;
     state.handler = (b) => {

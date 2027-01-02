@@ -237,15 +237,21 @@ const BATCH_ITEMS = 60;
 const BATCH_CHARS = 9000;
 const MAX_TOTAL_CHARS = 120000;
 
-/** Translates items in batches, splitting a batch in two if the reply doesn't line up. */
-async function translateBatch(items: string[], target: string): Promise<string[]> {
+/**
+ * Translates items in batches, splitting a batch in two if the reply doesn't line up.
+ * `onSkipped` is called for each item that had to be left in the original language.
+ */
+async function translateBatch(items: string[], target: string, onSkipped: () => void): Promise<string[]> {
   try {
     return (await callAi({ task: "translate", items, target })) as string[];
   } catch (e) {
     if (e instanceof AiError && e.code === "bad_shape") {
-      if (items.length === 1) return items; // leave an unmappable item as it was
+      if (items.length === 1) {
+        onSkipped();
+        return items; // leave an unmappable item as it was
+      }
       const mid = Math.ceil(items.length / 2);
-      return [...(await translateBatch(items.slice(0, mid), target)), ...(await translateBatch(items.slice(mid), target))];
+      return [...(await translateBatch(items.slice(0, mid), target, onSkipped)), ...(await translateBatch(items.slice(mid), target, onSkipped))];
     }
     throw e;
   }
@@ -275,10 +281,11 @@ export async function translatePdf(files: InputFile[], o: Options, ctx: ToolCont
     const translated: string[] = [];
     let batch: TItem[] = [];
     let chars = 0;
+    let skipped = 0;
     const flush = async () => {
       if (!batch.length) return;
       ctx.progress(`Translating to ${target}`, 0.2 + 0.75 * (translated.length / items.length));
-      translated.push(...(await translateBatch(batch.map((b) => b.text), target)));
+      translated.push(...(await translateBatch(batch.map((b) => b.text), target, () => skipped++)));
       batch = [];
       chars = 0;
     };
@@ -288,6 +295,7 @@ export async function translatePdf(files: InputFile[], o: Options, ctx: ToolCont
       chars += it.text.length;
     }
     await flush();
+    if (skipped) ctx.note?.(`${skipped} paragraph${skipped === 1 ? "" : "s"} in ${f.name} couldn't be translated and ${skipped === 1 ? "was" : "were"} left in the original language.`);
 
     // Word file: works for every language and script.
     const blocks: DocxBlock[] = [];

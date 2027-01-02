@@ -59,7 +59,9 @@ export function buildPrompt(t) {
     return {
       system: `You summarize documents. ${GUARD} Write the summary ${where}, ${form}, at a length of ${LENGTHS[t.length]}. Reply with the summary only, with no preamble.`,
       user: `<document>\n${t.text}\n</document>`,
-      maxTokens: t.length === "long" ? 1500 : 800,
+      // Scripts such as Tamil and Hindi take several times as many tokens as
+      // English for the same text, so leave room for them.
+      maxTokens: t.length === "long" ? 6000 : 3000,
     };
   }
   return {
@@ -126,6 +128,12 @@ export async function handleAiPdf(body, authHeader, env, fetchImpl = fetch) {
   if (res.status === 429) return fail(429, "The AI service is busy. Try again in a minute.", "rate_limited");
   if (!res.ok) return fail(502, "The AI service returned an error. Try again in a moment.");
   const data = await res.json().catch(() => null);
+  // The answer hit the length limit, so its end is missing.
+  if (data?.stop_reason === "max_tokens") {
+    return task.task === "translate"
+      ? fail(502, "The translation was too long for one request.", "bad_shape")
+      : fail(502, "The summary was too long and got cut off. Choose a shorter length and try again.", "cut_off");
+  }
   const reply = (data?.content ?? []).filter((c) => c.type === "text").map((c) => c.text).join("").trim();
   if (!reply) return fail(502, "The AI service returned an empty answer.");
 
