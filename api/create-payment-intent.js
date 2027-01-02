@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { applyCors } from "./_lib/cors.js";
 import { parsePaymentIntentRequest } from "./_lib/paymentIntent.js";
+import { envelopeRecipients } from "./_lib/documentRecipients.js";
 
 const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -16,6 +17,13 @@ export default async function handler(req, res) {
   if (parsed.error) return res.status(400).json({ error: parsed.error });
 
   try {
+    // A deposit is paid while signing a document, so the caller must be able
+    // to open one. Without this, anyone could start payments on the account
+    // (for example to test stolen cards).
+    if (!(await envelopeRecipients(req.body.documentId, req.headers.authorization))) {
+      return res.status(403).json({ error: "This payment isn't linked to a document you can sign" });
+    }
+
     const paymentIntent = await stripeClient.paymentIntents.create({
       amount: parsed.amount,
       currency: parsed.currency,
