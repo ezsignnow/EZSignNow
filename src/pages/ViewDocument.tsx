@@ -1800,10 +1800,9 @@ export default function ViewDocument() {
                   toast({ title: "Stripe Checkout", description: "Connecting to secure payment gateway..." });
                   const response = await fetch(apiUrl("/api/create-payment-intent"), {
                     method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
+                    headers: await apiJsonHeaders(),
                     body: JSON.stringify({
+                      documentId: id,
                       amount: Math.round(parseFloat(depositFee) * 100),
                       currency: "usd"
                     }),
